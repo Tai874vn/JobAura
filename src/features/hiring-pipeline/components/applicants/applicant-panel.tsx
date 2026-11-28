@@ -5,7 +5,7 @@
  * Shows the applicant's resume, cover letter, interviews, timeline, and action buttons, plus dialogs for offers, rejections, interviews, and outcomes.
  * Also exports a loading skeleton and an interview sorting helper.
  *
- * Calls: usePipelineMutation; pipelineApi; applicantActions; StatusBadge; InterviewCard; ApplicationTimeline; ConfirmActionDialog; RequestInterviewDialog
+ * Calls: usePipelineMutation; pipelineApi; applicantActions; StatusBadge; InterviewCard; ApplicationTimeline; ConfirmActionDialog; RequestInterviewDialog; ApplicantCvFile
  * Used by:
  *   - features/hiring-pipeline/components/applicants/applicants-page.tsx
  *   - features/hiring-pipeline/components/my-applications/my-application-panel.tsx
@@ -22,6 +22,7 @@ import { pipelineApi, statusLabel, type InterviewRequest } from '../../api'
 import { applicantActions, dialogStillAllowed, noOpeningsLeft, openingsLeft, outcomeWanted, type ApplicantDialog } from '../../utils/applicant-actions'
 import { formatApplicantDay, formatYears, resumeJobLines } from '../../utils/applicant-format'
 import { ApplicationTimeline } from '../application-timeline'
+import { ApplicantCvFile } from './applicant-cv-file'
 import { ConfirmActionDialog } from '../confirm-action-dialog'
 import { InterviewCard, type InterviewAction } from '../interview-card'
 import { RequestInterviewDialog } from './request-interview-dialog'
@@ -228,6 +229,9 @@ export function ApplicantPanel({
         ) : null}
 
         {notice ? <p role="alert" className="mt-4 break-words rounded-lg bg-danger/10 p-3 text-sm text-danger">{notice}</p> : null}
+
+        <h3 className="mt-6 font-display text-base font-medium">CV file</h3>
+        <ApplicantCvFile file={application.cvFile} firstName={firstName} />
 
         <h3 className="mt-6 font-display text-base font-medium">Resume</h3>
         {resume ? (

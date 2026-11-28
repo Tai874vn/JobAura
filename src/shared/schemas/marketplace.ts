@@ -216,6 +216,17 @@ export const applicationResumeSchema = z.object({
   skills: z.array(z.string()).default([]),
 });
 
+/**
+ * The applicant's CV file a recruiter can open; null when no file was attached. `url` is the authenticated download
+ * path (/api/files/documents/...), which the backend serves only to the candidate, an admin or the post's recruiter.
+ */
+export const applicationCvFileSchema = z.object({
+  url: z.string(),
+  name: z.string(),
+  mimeType: z.string().nullish(),
+  size: z.number().nullish(),
+});
+
 /** GET /applications/:id and the content of every action on an application. */
 export const applicationDetailSchema = hiringApplicationSchema
   .omit({ applicant: true })
@@ -234,6 +245,7 @@ export const applicationDetailSchema = hiringApplicationSchema
       })
       .optional(),
     resume: applicationResumeSchema.nullish(),
+    cvFile: applicationCvFileSchema.nullish(),
     /** The "my applications" list sends cards without these two, so they default to empty. */
     interviews: z.array(interviewSchema).default([]),
     events: z.array(applicationEventSchema).default([]),
