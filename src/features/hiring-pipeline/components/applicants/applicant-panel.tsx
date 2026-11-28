@@ -332,7 +332,9 @@ export function ApplicantPanel({
               case 'withdrawOffer':
                 return <Button key={action} variant="secondary" disabled={pending} onClick={() => setDialog('withdraw-offer')}>Withdraw offer</Button>
               case 'reject':
-                return <Button key={action} variant="danger" className="ml-auto" disabled={pending} onClick={() => setDialog('reject')}>Reject</Button>
+                // Reject sits in the same row as the other actions. Pushed right with ml-auto it stopped short of the
+                // edge, because the row keeps room on the right for the floating Chat button, and looked misplaced.
+                return <Button key={action} variant="danger" disabled={pending} onClick={() => setDialog('reject')}>Reject</Button>
               default:
                 return null
             }
@@ -424,7 +426,7 @@ export function ApplicantPanelLoading({ row, backHref }: { row?: ApplicationDeta
       <div className="border-t border-border bg-surface py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pl-4 pr-28 sm:pl-6 sm:pr-28 lg:pb-3" aria-hidden="true">
         <div className="flex flex-wrap items-center gap-2">
           <Skeleton className="h-10 w-32 rounded-lg" />
-          <Skeleton className="ml-auto h-10 w-24 rounded-lg" />
+          <Skeleton className="h-10 w-24 rounded-lg" />
         </div>
       </div>
     </article>

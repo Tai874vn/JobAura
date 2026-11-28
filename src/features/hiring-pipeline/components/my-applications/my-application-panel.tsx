@@ -235,7 +235,7 @@ export function MyApplicationPanel({ application, backHref }: { application: App
             Message {firstName}
           </Button>
           {canWithdraw ? (
-            <Button type="button" variant="danger" className="ml-auto" disabled={pending} onClick={() => setDialog('withdraw')}>Withdraw application</Button>
+            <Button type="button" variant="danger" disabled={pending} onClick={() => setDialog('withdraw')}>Withdraw application</Button>
           ) : null}
         </div>
       </div>
@@ -317,7 +317,7 @@ export function MyApplicationPanelLoading({ row, backHref }: { row?: Application
       <div className="border-t border-border bg-surface py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pl-4 pr-28 sm:pl-6 sm:pr-28 lg:pb-3" aria-hidden="true">
         <div className="flex flex-wrap items-center gap-2">
           <Skeleton className="h-10 w-36 rounded-lg" />
-          <Skeleton className="ml-auto h-10 w-40 rounded-lg" />
+          <Skeleton className="h-10 w-40 rounded-lg" />
         </div>
       </div>
     </article>
