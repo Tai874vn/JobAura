@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
 }
 
-// FeedLayout's RequireAuth already restricts "/" to candidates and admins (employers redirect to /my-hiring-posts),
+// FeedLayout's RequireAuth already restricts "/" to signed-in candidates, recruiters and admins,
 // so this page renders FeedPage directly without a dynamic(..., { ssr: false }) waterfall.
 export default function Page() {
   return <FeedPage />

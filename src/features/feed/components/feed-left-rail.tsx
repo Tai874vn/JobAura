@@ -81,7 +81,10 @@ export function LeftFeedRail({ user }: { user: UserProfile }) {
         </div>
         <nav className="border-t border-border p-2" aria-label="Personal shortcuts">
           <UtilityLink href="/hiring-posts" icon={<BriefcaseBusiness className="h-4 w-4" />} label="Hiring posts" />
-          <UtilityLink href="/my-posts" icon={<FileText className="h-4 w-4" />} label="My portfolio posts" />
+          {/* Portfolio posts are a candidate page; recruiters get their hiring posts instead. */}
+          {user.role === 'employer'
+            ? <UtilityLink href="/my-hiring-posts" icon={<FileText className="h-4 w-4" />} label="My hiring posts" />
+            : <UtilityLink href="/my-posts" icon={<FileText className="h-4 w-4" />} label="My portfolio posts" />}
           <UtilityLink href="/saved" icon={<Bookmark className="h-4 w-4" />} label="Saved" />
           <UtilityLink href="/connections" icon={<Users className="h-4 w-4" />} label="Connections" badge={pending} />
         </nav>

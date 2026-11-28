@@ -28,6 +28,12 @@ describe('siteNav', () => {
     expect(siteNav('employer').search.target).toBe('/candidates')
   })
 
+  it('gives recruiters the social feed and their saved posts (2026-11-29)', () => {
+    expect(siteNav('employer').main).toContainEqual({ href: '/', label: 'Feed' })
+    expect(labels('employer')).toEqual(['My hiring posts', 'Feed', 'Find candidates', 'AI matching', 'Contracts', 'Connections'])
+    expect(siteNav('employer').account).toContainEqual({ href: '/saved', label: 'Saved' })
+  })
+
   it('shows visitors hiring posts first', () => {
     expect(labels(undefined)).toEqual(['Hiring posts', 'Portfolios'])
     expect(siteNav(null).home).toBe('/welcome')

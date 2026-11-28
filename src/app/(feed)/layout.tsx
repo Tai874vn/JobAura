@@ -1,5 +1,5 @@
 /**
- * Shared layout for the feed route group at /. Renders the site header and footer, requires a candidate or admin session, and sends signed-out visitors to /welcome.
+ * Shared layout for the feed route group at /. Renders the site header and footer, requires a signed-in candidate, recruiter or admin, and sends signed-out visitors to /welcome.
  *
  * Calls: SiteHeader; Footer; RequireAuth
  * Used by:
@@ -62,7 +62,7 @@ export default function FeedLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex min-w-0 flex-1 flex-col">
-        <RequireAuth allowedRoles={['user', 'admin']} anonymousRedirect="/welcome" fallback={<FeedAccessSkeleton />}>
+        <RequireAuth allowedRoles={['user', 'employer', 'admin']} anonymousRedirect="/welcome" fallback={<FeedAccessSkeleton />}>
           {children}
         </RequireAuth>
       </main>

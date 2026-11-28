@@ -126,13 +126,17 @@ export function FeedPage() {
         <div className="min-w-0 space-y-4">
           <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
             <MobileTab href="/hiring-posts" label="Hiring posts" />
-            <MobileTab href="/my-posts" label="My portfolio" />
+            {/* Portfolio posts are for candidates; recruiters get their hiring posts instead. */}
+            {user.role === 'employer'
+              ? <MobileTab href="/my-hiring-posts" label="My hiring posts" />
+              : <MobileTab href="/my-posts" label="My portfolio" />}
             <MobileTab href="/saved" label="Saved" />
             <MobileTab href="/connections" label="Connections" />
           </div>
           <FeedGreeting user={user} />
-          {/* Roles to apply to come before the social feed: finding a job is why candidates are here. */}
-          <JobsForYou />
+          {/* Roles to apply to come before the social feed: finding a job is why candidates are here.
+              Recruiters do not apply to jobs, so they see the feed without it. */}
+          {user.role === 'employer' ? null : <JobsForYou />}
           <PostComposer
             user={user}
             submitting={createMutation.isPending}

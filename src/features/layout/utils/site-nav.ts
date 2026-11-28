@@ -48,6 +48,8 @@ export function siteNav(role?: string | null): SiteNav {
       home: '/my-hiring-posts',
       main: [
         { href: '/my-hiring-posts', label: 'My hiring posts' },
+        // Recruiters use the social feed like everyone else (posting, liking, commenting, saving).
+        { href: '/', label: 'Feed' },
         { href: '/candidates', label: 'Find candidates' },
         { href: '/recommendations/candidates', label: 'AI matching' },
         { href: '/contracts', label: 'Contracts' },
@@ -56,6 +58,7 @@ export function siteNav(role?: string | null): SiteNav {
       account: [
         { href: '/my-hiring-posts', label: 'My hiring posts' },
         { href: '/hiring-posts', label: 'Browse hiring posts' },
+        { href: '/saved', label: 'Saved' },
         { href: '/settings', label: 'Settings' },
       ],
       search: { target: '/candidates', placeholder: 'Search candidates by name, role, or skill' },
