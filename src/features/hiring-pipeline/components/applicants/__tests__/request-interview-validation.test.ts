@@ -46,10 +46,10 @@ describe('validateInterviewRequest', () => {
     })
   })
 
-  it('allows 1 to 3 times only', () => {
-    expect(validateInterviewRequest(draft({ times: [] }), now)).toEqual({ error: 'Add 1 to 3 times.' })
+  it('needs at least one time and takes more than three (2026-11-29)', () => {
+    expect(validateInterviewRequest(draft({ times: [] }), now)).toEqual({ error: 'Add at least one time.' })
     const four = ['2026-11-25T10:00', '2026-11-25T11:00', '2026-11-25T12:00', '2026-11-25T13:00']
-    expect(validateInterviewRequest(draft({ times: four }), now)).toEqual({ error: 'Add 1 to 3 times.' })
+    expect(validateInterviewRequest(draft({ times: four }), now)).not.toHaveProperty('error')
   })
 
   it('skips the mode and address checks when only new times are sent', () => {

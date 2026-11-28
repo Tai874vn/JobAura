@@ -2,7 +2,7 @@
 
 /**
  * Modal form for a recruiter to request an interview or send new times for an existing interview.
- * Lets the recruiter choose the mode, 1 to 3 time slots, length, address or phone number, and an optional note, and validates the draft before sending.
+ * Lets the recruiter choose the mode, one or more time slots, length, address or phone number, and an optional note, and validates the draft before sending.
  *
  * Calls: useDialogFocus; applicantsConfig
  * Used by:
@@ -34,7 +34,8 @@ const modes: { value: InterviewRequest['mode']; label: string }[] = [
   { value: 'PHONE', label: 'Phone' },
 ]
 
-/** The recruiter proposes 1 to 3 times. The dialog checks them before it sends, and names the field that is wrong. */
+/** The recruiter proposes as many times as they like (at least one). The dialog checks them before it sends, and names the field that is wrong. */
+export const maxProposedTimes = 20 // the backend ceiling (MAX_PROPOSED_TIMES)
 export function RequestInterviewDialog(props: Props) {
   // Mounted only while open, so the form starts clean each time.
   if (!props.open) return null
@@ -99,7 +100,7 @@ function RequestInterviewForm({ timesOnly = false, pending = false, serverError,
         )}
 
         <fieldset className="mt-4">
-          <legend className="text-sm font-medium">Times (1 to 3)</legend>
+          <legend className="text-sm font-medium">Times <span className="font-normal text-muted">(add as many as you like)</span></legend>
           <div className="mt-1 space-y-2">
             {draft.times.map((value, index) => (
               <div key={index} className="flex items-center gap-2">
@@ -118,7 +119,7 @@ function RequestInterviewForm({ timesOnly = false, pending = false, serverError,
               </div>
             ))}
           </div>
-          {draft.times.length < 3 ? (
+          {draft.times.length < maxProposedTimes ? (
             <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={() => set('times', [...draft.times, ''])}>
               <Plus className="h-4 w-4" />
               Add a time
@@ -177,7 +178,7 @@ export type InterviewDraft = {
 export type InterviewValidation = { request: InterviewRequest } | { error: string }
 
 /**
- * Checks the draft the same way the server does (1 to 3 times, each in the future, all different, an address
+ * Checks the draft the same way the server does (at least one time, each in the future, all different, an address
  * for an onsite interview) and builds the request. Every message names the field. With `timesOnly` (the
  * recruiter sends new times for an interview that already exists) only the times are checked and sent.
  */
@@ -186,7 +187,8 @@ export function validateInterviewRequest(
   now: Date = new Date(),
   options: { timesOnly?: boolean } = {},
 ): InterviewValidation {
-  if (draft.times.length < 1 || draft.times.length > 3) return { error: 'Add 1 to 3 times.' }
+  if (draft.times.length < 1) return { error: 'Add at least one time.' }
+  if (draft.times.length > maxProposedTimes) return { error: `Add at most ${maxProposedTimes} times.` }
 
   const stamps: number[] = []
   for (const [index, text] of draft.times.entries()) {
