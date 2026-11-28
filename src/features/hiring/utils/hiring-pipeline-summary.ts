@@ -24,7 +24,6 @@ export function pipelineSummary(post: Pick<HiringPost, 'openings' | 'hiredCount'
   const hired = post.hiredCount ?? counts.HIRED
   const parts: string[] = []
   if (counts.APPLIED) parts.push(`${counts.APPLIED} new`)
-  if (counts.REVIEWING) parts.push(`${counts.REVIEWING} shortlisted`)
   if (counts.INTERVIEWING) parts.push(plural(counts.INTERVIEWING, 'interview', 'interviews'))
   if (counts.OFFERED) parts.push(plural(counts.OFFERED, 'offer', 'offers'))
   if (post.openings == null) {
@@ -35,10 +34,10 @@ export function pipelineSummary(post: Pick<HiringPost, 'openings' | 'hiredCount'
   return parts.join(' · ')
 }
 
-/** People still moving through the pipeline: new, shortlisted, interview and offer (not the hired). */
+/** People still moving through the pipeline: new, interview and offer (not the hired). */
 export function activeApplicationCount(counts: Counts | undefined): number {
   if (!counts) return 0
-  return counts.APPLIED + counts.REVIEWING + counts.INTERVIEWING + counts.OFFERED
+  return counts.APPLIED + counts.INTERVIEWING + counts.OFFERED
 }
 
 /** The question before closing a post; it says how many people will be told the post is closed. */

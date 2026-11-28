@@ -18,7 +18,7 @@ describe('normalizeHiringPost', () => {
   })
 
   it('keeps openings, hired and waiting counts and the owner pipeline', () => {
-    const pipeline = { APPLIED: 3, REVIEWING: 0, INTERVIEWING: 1, OFFERED: 1, HIRED: 1 }
+    const pipeline = { APPLIED: 3, INTERVIEWING: 1, OFFERED: 1, HIRED: 1 }
     const post = normalizeHiringPost({ ...raw, openings: 2, hiredCount: 1, offersWaiting: 1, pipeline })
     expect(post).toMatchObject({ openings: 2, hiredCount: 1, offersWaiting: 1, pipeline })
     expect(normalizeHiringPost({ ...raw, openings: null }).openings).toBeNull()

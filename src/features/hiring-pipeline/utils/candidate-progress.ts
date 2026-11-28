@@ -25,18 +25,17 @@ export type TrackerView = {
   tone: 'good' | 'plain'
 }
 
-const inProgress: ApplicationStatus[] = ['APPLIED', 'REVIEWING', 'INTERVIEWING', 'OFFERED']
+const inProgress: ApplicationStatus[] = ['APPLIED', 'INTERVIEWING', 'OFFERED']
 
 /**
- * How far an application got, read from its history: shortlisted is step 1, an interview request is step 2,
- * an offer is step 3. A list row has no history, so it reads 0 (only "Applied").
+ * How far an application got, read from its history: an interview request is step 1, an offer is step 2.
+ * A list row has no history, so it reads 0 (only "Applied").
  */
-export function furthestStep(events: Pick<ApplicationEvent, 'type'>[]): 0 | 1 | 2 | 3 {
-  let reached: 0 | 1 | 2 | 3 = 0
+export function furthestStep(events: Pick<ApplicationEvent, 'type'>[]): 0 | 1 | 2 {
+  let reached: 0 | 1 | 2 = 0
   for (const { type } of events) {
-    if (type === 'offer_sent') reached = 3
-    else if (type === 'interview_requested' && reached < 2) reached = 2
-    else if (type === 'shortlisted' && reached < 1) reached = 1
+    if (type === 'offer_sent') reached = 2
+    else if (type === 'interview_requested' && reached < 1) reached = 1
   }
   return reached
 }
@@ -48,7 +47,7 @@ export function trackerView(
   const { status } = application
   const hired = status === 'HIRED'
   const stopped = !hired && !inProgress.includes(status)
-  // A declined offer was an offer, so even without history it reached step 3.
+  // A declined offer was an offer, so even without history it reached step 2.
   const at = stopped ? Math.max(furthestStep(application.events), trackerStep(status)) : trackerStep(status)
   const steps = trackerLabels.map((label, index) => {
     let state: StepState

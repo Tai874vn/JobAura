@@ -26,6 +26,7 @@ import { formatApplicantDay } from '../../utils/applicant-format'
 import { ApplicationTimeline } from '../application-timeline'
 import { candidateDialogAllowed, type CandidateDialog, trackerView, type StepState } from '../../utils/candidate-progress'
 import { ConfirmActionDialog } from '../confirm-action-dialog'
+import { PrivateFileCard } from '../private-file-card'
 import { InterviewCard, type InterviewAction } from '../interview-card'
 import { bookedToastText } from '../../utils/format-time'
 import { runDialogAction } from '../../utils/run-dialog-action'
@@ -332,7 +333,7 @@ const dotStyles: Record<StepState, string> = {
 }
 
 /**
- * The candidate's progress: Applied, Shortlisted, Interview, Offer, Hired. A finished application keeps the
+ * The candidate's progress: Applied, Interview, Offer, Hired. A finished application keeps the
  * steps it reached in grey ("stopped"), with one sentence under it for why it ended. Hired is all green.
  */
 export function ApplicationTracker({
@@ -390,7 +391,7 @@ export function OfferCard({
   onAccept,
   onDecline,
 }: {
-  application: Pick<ApplicationDetail, 'status' | 'offerNote' | 'offeredAt'>
+  application: Pick<ApplicationDetail, 'status' | 'offerNote' | 'offerFile' | 'offeredAt'>
   company: string
   pending?: boolean
   onAccept: () => void
@@ -408,6 +409,7 @@ export function OfferCard({
       ) : (
         <p className="mt-2 text-sm text-muted">No note with this offer.</p>
       )}
+      {application.offerFile ? <PrivateFileCard file={application.offerFile} what="offer file" /> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button disabled={pending} onClick={onAccept}>Accept offer</Button>
         <Button variant="secondary" disabled={pending} onClick={onDecline}>Decline</Button>

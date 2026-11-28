@@ -1,7 +1,8 @@
 'use client'
 
 /**
- * Part of the hiring pipeline and hiring posts features. Shows a confirmation dialog with an optional note box before actions like rejecting, withdrawing, or cancelling an interview.
+ * Part of the hiring pipeline and hiring posts features. Shows a confirmation dialog with an optional note box (and,
+ * for an offer, an optional file) before actions like rejecting, sending an offer, withdrawing, or cancelling an interview.
  *
  * Calls: useDialogFocus; DialogPortal
  * Used by:
@@ -15,6 +16,18 @@ import { X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button, DialogPortal, Textarea, useDialogFocus } from '@/shared/ui'
 
+/** The files the backend takes with an offer (PDF or DOCX, up to 10 MB). */
+const fileAccept = '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const fileMaxBytes = 10 * 1024 * 1024
+
+/** Why a picked file cannot be sent, or null when it can. */
+export function offerFileProblem(file: Pick<File, 'name' | 'size'>): string | null {
+  const name = file.name.toLowerCase()
+  if (!name.endsWith('.pdf') && !name.endsWith('.docx')) return 'Choose a PDF or DOCX file.'
+  if (file.size > fileMaxBytes) return 'The file must be 10 MB or smaller.'
+  return null
+}
+
 type Props = {
   open: boolean
   title: string
@@ -22,12 +35,14 @@ type Props = {
   confirmLabel: string
   /** When given, the dialog shows an optional note box with this label. */
   noteLabel?: string
+  /** When given, the dialog also takes one optional file (PDF or DOCX, up to 10 MB) with this label. */
+  fileLabel?: string
   /** `danger` for steps that end something (reject, decline, withdraw). */
   tone?: 'primary' | 'danger'
   pending?: boolean
   /** A sentence from the server when the step failed; the dialog stays open and shows it. */
   error?: string | null
-  onConfirm: (note?: string) => void
+  onConfirm: (note?: string, file?: File) => void
   onCancel: () => void
 }
 
@@ -46,6 +61,7 @@ function ConfirmActionBody({
   description,
   confirmLabel,
   noteLabel,
+  fileLabel,
   tone = 'primary',
   pending = false,
   error,
@@ -54,6 +70,8 @@ function ConfirmActionBody({
 }: Props) {
   const titleId = useId()
   const [note, setNote] = useState('')
+  const [file, setFile] = useState<File | undefined>()
+  const [fileError, setFileError] = useState<string | null>(null)
 
   const dialogRef = useDialogFocus(onCancel, !pending)
 
@@ -77,10 +95,27 @@ function ConfirmActionBody({
             <Textarea className="mt-1 min-h-20 font-normal" maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
         ) : null}
+        {fileLabel ? (
+          <label className="mt-4 block text-sm font-medium">
+            {fileLabel} <span className="font-normal text-muted">(optional, PDF or DOCX, up to 10 MB)</span>
+            <input
+              type="file"
+              accept={fileAccept}
+              className="mt-1 block w-full text-sm font-normal file:mr-3 file:rounded-md file:border file:border-border file:bg-surface-muted file:px-3 file:py-1.5 file:text-sm"
+              onChange={(event) => {
+                const picked = event.target.files?.[0]
+                const problem = picked ? offerFileProblem(picked) : null
+                setFileError(problem)
+                setFile(picked && !problem ? picked : undefined)
+              }}
+            />
+          </label>
+        ) : null}
+        {fileError ? <p role="alert" className="mt-2 text-sm text-danger">{fileError}</p> : null}
         {error ? <p role="alert" className="mt-4 break-words text-sm text-danger">{error}</p> : null}
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button data-dialog-cancel type="button" variant="secondary" onClick={onCancel} disabled={pending}>Cancel</Button>
-          <Button type="button" variant={tone === 'danger' ? 'danger' : 'primary'} loading={pending} onClick={() => onConfirm(note.trim() || undefined)}>
+          <Button type="button" variant={tone === 'danger' ? 'danger' : 'primary'} loading={pending} disabled={Boolean(fileError)} onClick={() => onConfirm(note.trim() || undefined, file)}>
             {confirmLabel}
           </Button>
         </div>

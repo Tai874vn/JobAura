@@ -22,13 +22,12 @@ export const applicantsConfig = {
 
   /**
    * The status tabs above the list, in this order. Remove a line to hide that tab; change `label` to rename it.
-   * `key` must be 'all' or a real application status (APPLIED, REVIEWING, INTERVIEWING, OFFERED, HIRED,
+   * `key` must be 'all' or a real application status (APPLIED, INTERVIEWING, OFFERED, HIRED,
    * REJECTED, DECLINED, WITHDRAWN).
    */
   tabs: [
     { key: 'all', label: 'All' },
     { key: 'APPLIED', label: 'New' },
-    { key: 'REVIEWING', label: 'Shortlisted' },
     { key: 'INTERVIEWING', label: 'Interview' },
     { key: 'OFFERED', label: 'Offer' },
     { key: 'HIRED', label: 'Hired' },

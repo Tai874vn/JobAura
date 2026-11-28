@@ -25,7 +25,7 @@ export function isStaleActionError(error: unknown): boolean {
 }
 
 /**
- * Runs one pipeline action (shortlist, offer, pick a time ...) for one application.
+ * Runs one pipeline action (reject, offer, pick a time ...) for one application.
  * - Success: the returned application replaces the cached one, and the lists are marked old so they reload.
  * - 409 or 400: the server's own sentence is shown as a toast, and the application is read again, so a button
  *   that no longer fits (the candidate withdrew a second ago) disappears.

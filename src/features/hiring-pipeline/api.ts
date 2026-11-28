@@ -7,7 +7,7 @@
  *   - 11 files, for example features/hiring-pipeline/components/applicants/applicant-panel.tsx, features/hiring-pipeline/components/applicants/applicants-page.tsx, features/hiring-pipeline/components/applicants/request-interview-dialog.tsx
  */
 
-import { apiClient } from '@/shared/api/client'
+import { apiClient, uploadClient } from '@/shared/api/client'
 import { definedParams } from '@/shared/api/endpoints/params'
 import { pipelineKeys } from '@/shared/api/query-keys'
 import {
@@ -73,7 +73,7 @@ const applicationPath = (id: number, action: string) => `/api/applications/${id}
 const interviewPath = (id: number, action: string) => `/api/interviews/${id}/${action}`
 
 /**
- * The hiring pipeline calls (apply, shortlist, interview, offer, hired). Actions answer with the whole
+ * The hiring pipeline calls (apply, interview, offer, hired). Actions answer with the whole
  * application, so a screen can replace what it shows with one result.
  */
 export const pipelineApi = {
@@ -94,14 +94,18 @@ export const pipelineApi = {
     return parsePage(contentOf<Record<string, unknown> | undefined>(body))
   },
 
-  // Backend: POST /api/applications/:id/shortlist → NestjsBE/src/modules/hiring-pipeline/services/applications.service.ts shortlist()
-  shortlist: async (id: number) => parseDetail((await apiClient.post(applicationPath(id, 'shortlist'))).data),
   // Backend: POST /api/applications/:id/reject → NestjsBE/src/modules/hiring-pipeline/services/applications.service.ts reject()
   reject: async (id: number, note?: string) =>
     parseDetail((await apiClient.post(applicationPath(id, 'reject'), definedParams({ note }))).data),
   // Backend: POST /api/applications/:id/offer → NestjsBE/src/modules/hiring-pipeline/services/applications.service.ts sendOffer()
-  offer: async (id: number, note?: string) =>
-    parseDetail((await apiClient.post(applicationPath(id, 'offer'), definedParams({ note }))).data),
+  // With a file (PDF or DOCX, for example the contract) the call is multipart: the note and the file together.
+  offer: async (id: number, note?: string, file?: File) => {
+    if (!file) return parseDetail((await apiClient.post(applicationPath(id, 'offer'), definedParams({ note }))).data)
+    const form = new FormData()
+    if (note) form.append('note', note)
+    form.append('file', file)
+    return parseDetail((await uploadClient.post(applicationPath(id, 'offer'), form)).data)
+  },
   // Backend: POST /api/applications/:id/offer/withdraw → NestjsBE/src/modules/hiring-pipeline/services/applications.service.ts withdrawOffer()
   withdrawOffer: async (id: number) => parseDetail((await apiClient.post(applicationPath(id, 'offer/withdraw'))).data),
   // Backend: POST /api/applications/:id/offer/accept → NestjsBE/src/modules/hiring-pipeline/services/applications.service.ts acceptOffer()
@@ -145,7 +149,6 @@ export const pipelineApi = {
 
 const labels: Record<ApplicationStatus, string> = {
   APPLIED: 'New',
-  REVIEWING: 'Shortlisted',
   INTERVIEWING: 'Interview',
   OFFERED: 'Offer sent',
   HIRED: 'Hired',
@@ -168,21 +171,19 @@ export function statusLabel(status: ApplicationStatus, viewer: 'recruiter' | 'ca
 }
 
 /**
- * Where the candidate's tracker (Applied, Shortlisted, Interview, Offer, Hired) stands, 0 to 4.
- * A declined offer was an offer, so it stays on step 3. Rejected and withdrawn applications did not
+ * Where the candidate's tracker (Applied, Interview, Offer, Hired) stands, 0 to 3.
+ * A declined offer was an offer, so it stays on step 2. Rejected and withdrawn applications did not
  * get past the start as far as this function knows (it only sees the status), so they read 0.
  */
-export function trackerStep(status: ApplicationStatus): 0 | 1 | 2 | 3 | 4 {
+export function trackerStep(status: ApplicationStatus): 0 | 1 | 2 | 3 {
   switch (status) {
-    case 'REVIEWING':
-      return 1
     case 'INTERVIEWING':
-      return 2
+      return 1
     case 'OFFERED':
     case 'DECLINED':
-      return 3
+      return 2
     case 'HIRED':
-      return 4
+      return 3
     default:
       return 0
   }

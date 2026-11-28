@@ -19,7 +19,7 @@ import {
   categorySchema, recommendationLabelSchema, recommendationScoreSchema, recommendedCandidateSchema,
   recommendedJobSchema, updateJobSchema, hiringApplicationStatusSchema, hiringStatusReasonSchema,
   hiringPipelineCountsSchema, interviewSchema, applicationEventSchema, applicationDetailSchema,
-  upcomingInterviewSchema,
+  upcomingInterviewSchema, applicationFileSchema,
 } from './marketplace'
 import {
   proposalStatusSchema, contractStatusSchema, milestoneStatusSchema, amendmentStatusSchema, endReasonSchema,
@@ -68,6 +68,7 @@ export type HiringPipelineCounts = z.infer<typeof hiringPipelineCountsSchema>;
 export type Interview = z.infer<typeof interviewSchema>;
 export type ApplicationEvent = z.infer<typeof applicationEventSchema>;
 export type ApplicationDetail = z.infer<typeof applicationDetailSchema>;
+export type ApplicationFile = z.infer<typeof applicationFileSchema>;
 export type UpcomingInterview = z.infer<typeof upcomingInterviewSchema>;
 export type RecommendationLabel = z.infer<typeof recommendationLabelSchema>;
 export type RecommendationScore = z.infer<typeof recommendationScoreSchema>;

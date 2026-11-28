@@ -10,7 +10,6 @@
 import type { ApplicationDetail, HiringPost } from '@/shared/schemas'
 
 export type ApplicantAction =
-  | 'shortlist'
   | 'requestInterview'
   | 'reject'
   | 'offer'
@@ -50,8 +49,6 @@ export function applicantActions(
   const steps = ((): ApplicantAction[] => {
     switch (detail.status) {
       case 'APPLIED':
-        return ['shortlist', 'requestInterview', 'reject']
-      case 'REVIEWING':
         return ['requestInterview', 'reject']
       case 'INTERVIEWING':
         if (activeInterview(detail)) return ['reject']

@@ -17,7 +17,6 @@ import { statusLabel } from '../api'
 
 const tones: Record<ApplicationStatus, 'neutral' | 'primary' | 'danger'> = {
   APPLIED: 'neutral',
-  REVIEWING: 'primary',
   INTERVIEWING: 'primary',
   OFFERED: 'primary',
   HIRED: 'primary',

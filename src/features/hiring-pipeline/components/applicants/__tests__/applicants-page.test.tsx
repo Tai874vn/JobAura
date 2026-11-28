@@ -22,7 +22,7 @@ const row = (id: number, name: string, status: string, extra: Record<string, unk
   resume: { occupationTitle: 'software tester', years: 6, level: 'Senior', jobs: [], skills: ['Cypress'], degree: 'BSc' },
   hiringPost: post, ...extra,
 })
-const counts = { APPLIED: 3, REVIEWING: 2, INTERVIEWING: 1, OFFERED: 1, HIRED: 1, REJECTED: 4, DECLINED: 0, WITHDRAWN: 1 }
+const counts = { APPLIED: 3, INTERVIEWING: 1, OFFERED: 1, HIRED: 1, REJECTED: 4, DECLINED: 0, WITHDRAWN: 1 }
 const rows = [
   row(11, 'Mai Tran', 'APPLIED'),
   row(12, 'Khoa Nguyen', 'INTERVIEWING', {
@@ -55,10 +55,10 @@ describe('ApplicantsPage', () => {
     expect(html).toContain('href="/my-hiring-posts?edit=5"')
   })
 
-  it('shows every tab with its count (All adds up all 8 statuses)', () => {
+  it('shows every tab with its count (All adds up all 7 statuses)', () => {
     const html = render()
-    for (const label of ['All', 'New', 'Shortlisted', 'Interview', 'Offer', 'Hired', 'Not selected']) expect(html).toContain(label)
-    expect(html).toMatch(/All<span[^>]*>13<\/span>/)
+    for (const label of ['All', 'New', 'Interview', 'Offer', 'Hired', 'Not selected']) expect(html).toContain(label)
+    expect(html).toMatch(/All<span[^>]*>11<\/span>/)
     expect(html).toMatch(/New<span[^>]*>3<\/span>/)
     expect(html).toMatch(/Not selected<span[^>]*>4<\/span>/)
   })
@@ -93,7 +93,8 @@ describe('ApplicantsPage', () => {
     const html = render('')
     expect(html).toContain('id="applicant-11"')
     expect(html).toContain('hidden lg:block')
-    expect(html).toContain('Shortlist')
+    expect(html).toContain('Request interview')
+    expect(html).not.toContain('Shortlist')
   })
 
   it('says "Hiring without a limit" for a post with no openings number', () => {

@@ -8,7 +8,7 @@ const post = (change: Partial<HiringPost> = {}): HiringPost => ({
   id: 7, recruiterId: 2, title: 'Senior Test Engineer', description: 'Test the product.', skills: [], status: 'OPEN',
   applicationCount: 5, viewerHasApplied: false, location: 'Da Nang', predictedSeniority: 'Senior', employmentType: 'Full-time',
   salaryMin: 3900, salaryMax: 4300, openings: 2, hiredCount: 1, aiStatus: 'DONE',
-  pipeline: { APPLIED: 3, REVIEWING: 0, INTERVIEWING: 1, OFFERED: 0, HIRED: 1 }, ...change,
+  pipeline: { APPLIED: 3, INTERVIEWING: 1, OFFERED: 0, HIRED: 1 }, ...change,
 })
 const card = (value: HiringPost, expanded = false) => renderToStaticMarkup(
   <QueryClientProvider client={new QueryClient()}>
@@ -50,7 +50,7 @@ describe('my hiring post result card', () => {
     expect(card(post())).not.toContain('applicants?status=')
     const html = card(post(), true)
     expect(html).toContain('aria-expanded="true"')
-    for (const status of ['APPLIED', 'REVIEWING', 'INTERVIEWING', 'OFFERED', 'HIRED']) {
+    for (const status of ['APPLIED', 'INTERVIEWING', 'OFFERED', 'HIRED']) {
       expect(html).toContain(`href="/my-hiring-posts/7/applicants?status=${status}"`)
     }
     expect(html).toContain('Latest applicants')

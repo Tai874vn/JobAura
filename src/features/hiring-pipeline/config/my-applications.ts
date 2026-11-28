@@ -19,8 +19,8 @@ export const myApplicationsConfig = {
   pageSize: 20,
 
   /**
-   * The 5 steps of the progress tracker. Only RENAME them: each position is one stage of the hiring
-   * pipeline (applied, shortlisted, interview, offer, hired), so removing or adding a step breaks the tracker.
+   * The 4 steps of the progress tracker. Only RENAME them: each position is one stage of the hiring
+   * pipeline (applied, interview, offer, hired), so removing or adding a step breaks the tracker.
    */
-  trackerLabels: ['Applied', 'Shortlisted', 'Interview', 'Offer', 'Hired'],
+  trackerLabels: ['Applied', 'Interview', 'Offer', 'Hired'],
 } as const

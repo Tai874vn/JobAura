@@ -11,12 +11,8 @@ const app = (status: ApplicationDetail['status'], interviews: Iv[] = [], post: R
   }) as unknown as ApplicationDetail
 
 describe('applicantActions', () => {
-  it('lets a new application be shortlisted, get an interview, or be rejected', () => {
-    expect(applicantActions(app('APPLIED'))).toEqual(['shortlist', 'requestInterview', 'reject', 'message'])
-  })
-
-  it('does not offer "shortlist" again once shortlisted', () => {
-    expect(applicantActions(app('REVIEWING'))).toEqual(['requestInterview', 'reject', 'message'])
+  it('lets a new application get an interview or be rejected (no shortlist step since 2026-11-29)', () => {
+    expect(applicantActions(app('APPLIED'))).toEqual(['requestInterview', 'reject', 'message'])
   })
 
   it('only allows reject while an interview is still going on', () => {
@@ -72,7 +68,7 @@ describe('applicantActions', () => {
 
 describe('dialogStillAllowed', () => {
   it('keeps a dialog open while its step is allowed', () => {
-    expect(dialogStillAllowed('reject', app('REVIEWING'))).toBe(true)
+    expect(dialogStillAllowed('reject', app('APPLIED'))).toBe(true)
     expect(dialogStillAllowed('offer', app('INTERVIEWING', ['COMPLETED']))).toBe(true)
     expect(dialogStillAllowed('withdraw-offer', app('OFFERED'))).toBe(true)
     expect(dialogStillAllowed('request', app('INTERVIEWING', ['COMPLETED']))).toBe(true)

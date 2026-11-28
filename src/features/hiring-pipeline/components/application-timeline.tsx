@@ -29,8 +29,6 @@ export function describeEvent(event: ApplicationEvent): { title: string; detail?
       return { title: 'Applied' }
     case 'reapplied':
       return { title: 'Applied again' }
-    case 'shortlisted':
-      return { title: 'Shortlisted' }
     case 'rejected': {
       const title = data.reason === 'POSITION_FILLED' ? 'Position filled' : data.reason === 'POST_CLOSED' ? 'Post closed' : 'Not selected'
       return { title, detail: note ?? undefined }

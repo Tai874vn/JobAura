@@ -5,7 +5,7 @@
  * Shows the applicant's resume, cover letter, interviews, timeline, and action buttons, plus dialogs for offers, rejections, interviews, and outcomes.
  * Also exports a loading skeleton and an interview sorting helper.
  *
- * Calls: usePipelineMutation; pipelineApi; applicantActions; StatusBadge; InterviewCard; ApplicationTimeline; ConfirmActionDialog; RequestInterviewDialog; ApplicantCvFile
+ * Calls: usePipelineMutation; pipelineApi; applicantActions; StatusBadge; InterviewCard; ApplicationTimeline; ConfirmActionDialog; RequestInterviewDialog; ApplicantCvFile; PrivateFileCard
  * Used by:
  *   - features/hiring-pipeline/components/applicants/applicants-page.tsx
  *   - features/hiring-pipeline/components/my-applications/my-application-panel.tsx
@@ -23,6 +23,7 @@ import { applicantActions, dialogStillAllowed, noOpeningsLeft, openingsLeft, out
 import { formatApplicantDay, formatYears, resumeJobLines } from '../../utils/applicant-format'
 import { ApplicationTimeline } from '../application-timeline'
 import { ApplicantCvFile } from './applicant-cv-file'
+import { PrivateFileCard } from '../private-file-card'
 import { ConfirmActionDialog } from '../confirm-action-dialog'
 import { InterviewCard, type InterviewAction } from '../interview-card'
 import { RequestInterviewDialog } from './request-interview-dialog'
@@ -33,20 +34,18 @@ import { usePipelineMutation } from '../../hooks/use-pipeline-mutation'
 
 /** One thing the recruiter can ask the server to do on this application. */
 type PanelAction =
-  | { type: 'shortlist' }
   | { type: 'reject'; note?: string }
-  | { type: 'offer'; note?: string }
+  | { type: 'offer'; note?: string; file?: File }
   | { type: 'withdraw-offer' }
   | { type: 'request'; request: InterviewRequest }
   | { type: 'interview'; interviewId: number; action: InterviewAction }
 
 type Dialog = ApplicantDialog | null
 
-/** Shortlist and Mark as done have no dialog, so a refused step is told by a toast; every other step is told inside its dialog. */
-const toastsErrors = (act: PanelAction) => act.type === 'shortlist' || (act.type === 'interview' && act.action.type === 'complete')
+/** Mark as done has no dialog, so a refused step is told by a toast; every other step is told inside its dialog. */
+const toastsErrors = (act: PanelAction) => act.type === 'interview' && act.action.type === 'complete'
 
 const doneText: Record<PanelAction['type'], string> = {
-  shortlist: 'Shortlisted. The candidate is told.',
   reject: 'The candidate is told.',
   offer: 'Offer sent.',
   'withdraw-offer': 'Offer withdrawn. One opening is free.',
@@ -56,12 +55,10 @@ const doneText: Record<PanelAction['type'], string> = {
 
 function runAction(id: number, act: PanelAction): Promise<ApplicationDetail> {
   switch (act.type) {
-    case 'shortlist':
-      return pipelineApi.shortlist(id)
     case 'reject':
       return pipelineApi.reject(id, act.note)
     case 'offer':
-      return pipelineApi.offer(id, act.note)
+      return pipelineApi.offer(id, act.note, act.file)
     case 'withdraw-offer':
       return pipelineApi.withdrawOffer(id)
     case 'request':
@@ -227,6 +224,7 @@ export function ApplicantPanel({
         {application.status === 'OFFERED' && application.offerNote ? (
           <p className="mt-4 break-words rounded-lg bg-surface-muted p-3 text-sm">Offer: {application.offerNote}</p>
         ) : null}
+        {application.status === 'OFFERED' && application.offerFile ? <PrivateFileCard file={application.offerFile} what="offer file" /> : null}
 
         {notice ? <p role="alert" className="mt-4 break-words rounded-lg bg-danger/10 p-3 text-sm text-danger">{notice}</p> : null}
 
@@ -321,8 +319,6 @@ export function ApplicantPanel({
           {buttons.map((action) => {
             const lead = action === primary && !noRoom
             switch (action) {
-              case 'shortlist':
-                return <Button key={action} disabled={pending} onClick={() => void perform({ type: 'shortlist' }).catch(() => undefined)}>Shortlist</Button>
               case 'requestInterview':
                 return <Button key={action} variant={lead ? 'primary' : 'secondary'} disabled={pending} onClick={() => setDialog('request')}>Request interview</Button>
               case 'offer':
@@ -360,10 +356,11 @@ export function ApplicantPanel({
         description={`${left === null ? 'This post hires without a limit.' : `${Math.max(left, 0)} of ${post?.openings ?? 0} openings left.`} ${firstName} can accept or decline.`}
         confirmLabel="Send offer"
         noteLabel="Offer note: start date, pay, anything else"
+        fileLabel="Attach a file, for example the contract"
         pending={pending}
         error={dialogError}
         onCancel={closeDialog}
-        onConfirm={(note) => void fromDialog({ type: 'offer', note })}
+        onConfirm={(note, file) => void fromDialog({ type: 'offer', note, file })}
       />
       <ConfirmActionDialog
         open={dialog === 'withdraw-offer'}

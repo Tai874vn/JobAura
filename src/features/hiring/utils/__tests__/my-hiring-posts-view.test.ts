@@ -85,10 +85,9 @@ describe('myPostsPage', () => {
 
 describe('stepChips', () => {
   it('links each step to the applicants page filtered to it', () => {
-    const chips = stepChips(7, { APPLIED: 3, REVIEWING: 0, INTERVIEWING: 1, OFFERED: 0, HIRED: 1 })
+    const chips = stepChips(7, { APPLIED: 3, INTERVIEWING: 1, OFFERED: 0, HIRED: 1 })
     expect(chips.map((chip) => [chip.label, chip.count, chip.href])).toEqual([
       ['New', 3, '/my-hiring-posts/7/applicants?status=APPLIED'],
-      ['Shortlisted', 0, '/my-hiring-posts/7/applicants?status=REVIEWING'],
       ['Interview', 1, '/my-hiring-posts/7/applicants?status=INTERVIEWING'],
       ['Offer', 0, '/my-hiring-posts/7/applicants?status=OFFERED'],
       ['Hired', 1, '/my-hiring-posts/7/applicants?status=HIRED'],
@@ -96,8 +95,8 @@ describe('stepChips', () => {
   })
 
   it('adds Not selected only when its count is known', () => {
-    const chips = stepChips(7, { APPLIED: 0, REVIEWING: 0, INTERVIEWING: 0, OFFERED: 0, HIRED: 0, REJECTED: 2 })
+    const chips = stepChips(7, { APPLIED: 0, INTERVIEWING: 0, OFFERED: 0, HIRED: 0, REJECTED: 2 })
     expect(chips.at(-1)).toEqual({ status: 'REJECTED', label: 'Not selected', count: 2, href: '/my-hiring-posts/7/applicants?status=REJECTED' })
-    expect(stepChips(7, undefined)).toHaveLength(5)
+    expect(stepChips(7, undefined)).toHaveLength(4)
   })
 })

@@ -9,11 +9,11 @@ const event = (id: number, type: string, data: ApplicationEvent['data'] = null, 
 describe('ApplicationTimeline', () => {
   it('renders the events in the order they are given', () => {
     const html = renderToStaticMarkup(
-      <ApplicationTimeline events={[event(1, 'applied'), event(2, 'shortlisted'), event(3, 'offer_sent', { note: 'Welcome' })]} />,
+      <ApplicationTimeline events={[event(1, 'applied'), event(2, 'hired'), event(3, 'offer_sent', { note: 'Welcome' })]} />,
     )
     expect(html.indexOf('Applied')).toBeGreaterThan(-1)
-    expect(html.indexOf('Applied')).toBeLessThan(html.indexOf('Shortlisted'))
-    expect(html.indexOf('Shortlisted')).toBeLessThan(html.indexOf('Offer sent'))
+    expect(html.indexOf('Applied')).toBeLessThan(html.indexOf('Hired'))
+    expect(html.indexOf('Hired')).toBeLessThan(html.indexOf('Offer sent'))
     expect(html).toContain('Welcome')
   })
 

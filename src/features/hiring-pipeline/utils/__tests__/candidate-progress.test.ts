@@ -7,29 +7,29 @@ const states = (view: ReturnType<typeof trackerView>) => view.steps.map((s) => s
 describe('trackerView', () => {
   it('marks steps before the current one done, and the current one current', () => {
     const view = trackerView({ status: 'INTERVIEWING', events: [] })
-    expect(view.steps.map((s) => s.label)).toEqual(['Applied', 'Shortlisted', 'Interview', 'Offer', 'Hired'])
-    expect(states(view)).toEqual(['done', 'done', 'current', 'todo', 'todo'])
+    expect(view.steps.map((s) => s.label)).toEqual(['Applied', 'Interview', 'Offer', 'Hired'])
+    expect(states(view)).toEqual(['done', 'current', 'todo', 'todo'])
     expect(view.line).toBeNull()
   })
 
   it('has Applied as the current step for a new application', () => {
-    expect(states(trackerView({ status: 'APPLIED', events: [] }))).toEqual(['current', 'todo', 'todo', 'todo', 'todo'])
+    expect(states(trackerView({ status: 'APPLIED', events: [] }))).toEqual(['current', 'todo', 'todo', 'todo'])
   })
 
   it('shows an offer as the current step', () => {
-    expect(states(trackerView({ status: 'OFFERED', events: [] }))).toEqual(['done', 'done', 'done', 'current', 'todo'])
+    expect(states(trackerView({ status: 'OFFERED', events: [] }))).toEqual(['done', 'done', 'current', 'todo'])
   })
 
   it('shows Hired all green with a happy line', () => {
     const view = trackerView({ status: 'HIRED', events: [] })
-    expect(states(view)).toEqual(['done', 'done', 'done', 'done', 'done'])
+    expect(states(view)).toEqual(['done', 'done', 'done', 'done'])
     expect(view.line).toMatch(/hired/i)
     expect(view.tone).toBe('good')
   })
 
   it('shows how far a not-selected application got, greyed', () => {
-    const view = trackerView({ status: 'REJECTED', events: [ev('applied'), ev('shortlisted'), ev('interview_requested'), ev('rejected')] })
-    expect(states(view)).toEqual(['stopped', 'stopped', 'stopped', 'todo', 'todo'])
+    const view = trackerView({ status: 'REJECTED', events: [ev('applied'), ev('interview_requested'), ev('rejected')] })
+    expect(states(view)).toEqual(['stopped', 'stopped', 'todo', 'todo'])
   })
 
   it('says "Position filled" and "Post closed" under Not selected', () => {
@@ -46,27 +46,26 @@ describe('trackerView', () => {
 
   it('keeps a declined offer at the Offer step', () => {
     const view = trackerView({ status: 'DECLINED', events: [ev('applied'), ev('offer_sent')] })
-    expect(states(view)).toEqual(['stopped', 'stopped', 'stopped', 'stopped', 'todo'])
+    expect(states(view)).toEqual(['stopped', 'stopped', 'stopped', 'todo'])
     expect(view.line).toBe('Offer declined')
   })
 
   it('shows a withdrawn application with its furthest step', () => {
-    const view = trackerView({ status: 'WITHDRAWN', events: [ev('applied'), ev('shortlisted'), ev('withdrawn')] })
-    expect(states(view)).toEqual(['stopped', 'stopped', 'todo', 'todo', 'todo'])
+    const view = trackerView({ status: 'WITHDRAWN', events: [ev('applied'), ev('interview_requested'), ev('withdrawn')] })
+    expect(states(view)).toEqual(['stopped', 'stopped', 'todo', 'todo'])
     expect(view.line).toBe('You withdrew this application.')
   })
 
   it('only has the first step when a stopped row has no history', () => {
-    expect(states(trackerView({ status: 'WITHDRAWN', events: [] }))).toEqual(['stopped', 'todo', 'todo', 'todo', 'todo'])
+    expect(states(trackerView({ status: 'WITHDRAWN', events: [] }))).toEqual(['stopped', 'todo', 'todo', 'todo'])
   })
 })
 
 describe('furthestStep', () => {
   it('reads the furthest step from the history', () => {
     expect(furthestStep([ev('applied')])).toBe(0)
-    expect(furthestStep([ev('applied'), ev('shortlisted')])).toBe(1)
-    expect(furthestStep([ev('shortlisted'), ev('interview_requested')])).toBe(2)
-    expect(furthestStep([ev('interview_requested'), ev('offer_sent'), ev('offer_declined')])).toBe(3)
+    expect(furthestStep([ev('applied'), ev('interview_requested')])).toBe(1)
+    expect(furthestStep([ev('interview_requested'), ev('offer_sent'), ev('offer_declined')])).toBe(2)
   })
 })
 
@@ -100,7 +99,7 @@ describe('candidateDialogAllowed', () => {
     expect(candidateDialogAllowed('decline', 'HIRED')).toBe(false)
   })
   it('allows withdraw while the application is in progress', () => {
-    for (const s of ['APPLIED', 'REVIEWING', 'INTERVIEWING', 'OFFERED'] as const) expect(candidateDialogAllowed('withdraw', s)).toBe(true)
+    for (const s of ['APPLIED', 'INTERVIEWING', 'OFFERED'] as const) expect(candidateDialogAllowed('withdraw', s)).toBe(true)
     for (const s of ['HIRED', 'REJECTED', 'DECLINED', 'WITHDRAWN'] as const) expect(candidateDialogAllowed('withdraw', s)).toBe(false)
   })
 })

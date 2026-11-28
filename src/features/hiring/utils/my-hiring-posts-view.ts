@@ -100,10 +100,10 @@ export function myPostsPage<T>(list: T[], page: number, size = myPostsPageSize) 
 
 export type StepChip = { status: ApplicationStatus; label: string; count: number; href: string }
 
-const steps: ApplicationStatus[] = ['APPLIED', 'REVIEWING', 'INTERVIEWING', 'OFFERED', 'HIRED']
+const steps: ApplicationStatus[] = ['APPLIED', 'INTERVIEWING', 'OFFERED', 'HIRED']
 
 /**
- * "Applicants by step": the five pipeline steps, then Not selected when its count is known, each linking to the
+ * "Applicants by step": the four pipeline steps, then Not selected when its count is known, each linking to the
  * applicants page on that tab. The labels are the applicants page tab names.
  */
 export function stepChips(postId: number, counts: Partial<Record<ApplicationStatus, number>> | undefined): StepChip[] {

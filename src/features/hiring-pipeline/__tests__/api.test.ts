@@ -44,7 +44,7 @@ const statuses = hiringApplicationStatusSchema.options
 describe('statusLabel', () => {
   it('uses the agreed words for every status and both viewers', () => {
     const words = {
-      APPLIED: 'New', REVIEWING: 'Shortlisted', INTERVIEWING: 'Interview', HIRED: 'Hired',
+      APPLIED: 'New', INTERVIEWING: 'Interview', HIRED: 'Hired',
       REJECTED: 'Not selected', DECLINED: 'Offer declined', WITHDRAWN: 'Withdrawn',
     } as const
     for (const status of statuses) {
@@ -69,17 +69,16 @@ describe('statusLabel', () => {
 })
 
 describe('trackerStep', () => {
-  it('maps each status to Applied, Shortlisted, Interview, Offer, Hired', () => {
+  it('maps each status to Applied, Interview, Offer, Hired', () => {
     expect(trackerStep('APPLIED')).toBe(0)
-    expect(trackerStep('REVIEWING')).toBe(1)
-    expect(trackerStep('INTERVIEWING')).toBe(2)
-    expect(trackerStep('OFFERED')).toBe(3)
-    expect(trackerStep('HIRED')).toBe(4)
+    expect(trackerStep('INTERVIEWING')).toBe(1)
+    expect(trackerStep('OFFERED')).toBe(2)
+    expect(trackerStep('HIRED')).toBe(3)
   })
 
   it('puts final statuses that are not hired at the start of the tracker', () => {
     expect(trackerStep('REJECTED')).toBe(0)
-    expect(trackerStep('DECLINED')).toBe(3)
+    expect(trackerStep('DECLINED')).toBe(2)
     expect(trackerStep('WITHDRAWN')).toBe(0)
   })
 })
@@ -160,7 +159,6 @@ describe('pipelineApi', () => {
 
   it('sends the actions to the right paths', async () => {
     post.mockResolvedValue({ data: { content: sample } })
-    await pipelineApi.shortlist(7)
     await pipelineApi.reject(7, 'No fit')
     await pipelineApi.offer(7)
     await pipelineApi.withdrawOffer(7)
@@ -168,7 +166,6 @@ describe('pipelineApi', () => {
     await pipelineApi.declineOffer(7, 'Other job')
     await pipelineApi.withdraw(7)
     expect(post.mock.calls).toEqual([
-      ['/api/applications/7/shortlist'],
       ['/api/applications/7/reject', { note: 'No fit' }],
       ['/api/applications/7/offer', {}],
       ['/api/applications/7/offer/withdraw'],

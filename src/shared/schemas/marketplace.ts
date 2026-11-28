@@ -59,12 +59,11 @@ export const jobSchema = z.object({
 
 export const hiringPostStatusSchema = z.enum(["OPEN", "CLOSED"]);
 /**
- * The 8 steps of an application. Four are active (APPLIED, REVIEWING, INTERVIEWING, OFFERED) and four are
+ * The 7 steps of an application. Three are active (APPLIED, INTERVIEWING, OFFERED) and four are
  * final (HIRED, REJECTED, DECLINED, WITHDRAWN). The backend renamed ACCEPTED to HIRED.
  */
 export const hiringApplicationStatusSchema = z.enum([
   "APPLIED",
-  "REVIEWING",
   "INTERVIEWING",
   "OFFERED",
   "HIRED",
@@ -76,10 +75,9 @@ export const hiringApplicationStatusSchema = z.enum([
 /** Why an application was rejected without the recruiter choosing it (the "sweep" when a post closes or fills). */
 export const hiringStatusReasonSchema = z.enum(["POSITION_FILLED", "POST_CLOSED"]);
 
-/** The 5 steps that move forward; the recruiter's pipeline numbers on a post card have all of them. */
+/** The 4 steps that move forward; the recruiter's pipeline numbers on a post card have all of them. */
 export const hiringPipelineCountsSchema = z.object({
   APPLIED: z.number().default(0),
-  REVIEWING: z.number().default(0),
   INTERVIEWING: z.number().default(0),
   OFFERED: z.number().default(0),
   HIRED: z.number().default(0),
@@ -217,10 +215,11 @@ export const applicationResumeSchema = z.object({
 });
 
 /**
- * The applicant's CV file a recruiter can open; null when no file was attached. `url` is the authenticated download
- * path (/api/files/documents/...), which the backend serves only to the candidate, an admin or the post's recruiter.
+ * A private file on an application: the applicant's CV, or the file sent with an offer (for example the contract).
+ * `url` is the authenticated download path (/api/files/documents/...), which the backend serves only to the
+ * candidate, an admin or the post's recruiter.
  */
-export const applicationCvFileSchema = z.object({
+export const applicationFileSchema = z.object({
   url: z.string(),
   name: z.string(),
   mimeType: z.string().nullish(),
@@ -232,6 +231,8 @@ export const applicationDetailSchema = hiringApplicationSchema
   .omit({ applicant: true })
   .extend({
     offerNote: z.string().nullish(),
+    /** The file sent with the offer (for example the contract); null when the offer has none. */
+    offerFile: applicationFileSchema.nullish(),
     offeredAt: z.string().nullish(),
     decidedAt: z.string().nullish(),
     applicant: z
@@ -245,7 +246,7 @@ export const applicationDetailSchema = hiringApplicationSchema
       })
       .optional(),
     resume: applicationResumeSchema.nullish(),
-    cvFile: applicationCvFileSchema.nullish(),
+    cvFile: applicationFileSchema.nullish(),
     /** The "my applications" list sends cards without these two, so they default to empty. */
     interviews: z.array(interviewSchema).default([]),
     events: z.array(applicationEventSchema).default([]),

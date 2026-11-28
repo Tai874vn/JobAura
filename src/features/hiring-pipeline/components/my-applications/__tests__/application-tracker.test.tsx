@@ -4,22 +4,23 @@ import { ApplicationTracker } from '../my-application-panel'
 import { OfferCard } from '../my-application-panel'
 
 describe('ApplicationTracker', () => {
-  it('draws the five steps, with the current one marked', () => {
-    const html = renderToStaticMarkup(<ApplicationTracker application={{ status: 'REVIEWING', events: [] }} />)
-    for (const label of ['Applied', 'Shortlisted', 'Interview', 'Offer', 'Hired']) expect(html).toContain(label)
+  it('draws the four steps, with the current one marked', () => {
+    const html = renderToStaticMarkup(<ApplicationTracker application={{ status: 'INTERVIEWING', events: [] }} />)
+    for (const label of ['Applied', 'Interview', 'Offer', 'Hired']) expect(html).toContain(label)
+    expect(html).not.toContain('Shortlisted')
     expect(html.match(/aria-current="step"/g)).toHaveLength(1)
   })
 
   it('shows Hired in green with all steps done', () => {
     const html = renderToStaticMarkup(<ApplicationTracker application={{ status: 'HIRED', events: [] }} />)
-    expect(html.match(/data-state="done"/g)).toHaveLength(5)
+    expect(html.match(/data-state="done"/g)).toHaveLength(4)
     expect(html).toContain('You are hired')
   })
 
   it('greys the steps of a swept application and says Position filled', () => {
     const html = renderToStaticMarkup(
       <ApplicationTracker
-        application={{ status: 'REJECTED', statusReason: 'POSITION_FILLED', events: [{ id: 1, type: 'shortlisted', createdAt: '2026-11-12T10:00:00' }] }}
+        application={{ status: 'REJECTED', statusReason: 'POSITION_FILLED', events: [{ id: 1, type: 'interview_requested', createdAt: '2026-11-12T10:00:00' }] }}
       />,
     )
     expect(html.match(/data-state="stopped"/g)).toHaveLength(2)

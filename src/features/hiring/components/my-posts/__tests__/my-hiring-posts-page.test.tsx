@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
 const post = (id: number, change: Partial<HiringPost> = {}): HiringPost => ({
   id, recruiterId: 2, title: `Role ${id}`, description: '', skills: [], status: 'OPEN', applicationCount: 7,
   viewerHasApplied: false, aiStatus: 'DONE', createdAt: `2026-11-${String(id).padStart(2, '0')}T00:00:00Z`,
-  pipeline: { APPLIED: 0, REVIEWING: 0, INTERVIEWING: 0, OFFERED: 0, HIRED: 0 }, ...change,
+  pipeline: { APPLIED: 0, INTERVIEWING: 0, OFFERED: 0, HIRED: 0 }, ...change,
 })
 const page = (posts: HiringPost[], query = '') => {
   search = query

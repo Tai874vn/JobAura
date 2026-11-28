@@ -28,7 +28,7 @@ const rows = [
   app(1, 'INTERVIEWING', { interviews: [proposed] }),
   app(2, 'REJECTED', { statusReason: 'POSITION_FILLED' }),
   app(3, 'OFFERED', { offerNote: 'Start on 1 Dec.' }),
-  app(4, 'REVIEWING'),
+  app(4, 'INTERVIEWING'),
 ]
 const upcomingRow = {
   id: 8, applicationId: 3, round: 1, mode: 'ONLINE', durationMinutes: 45, status: 'SCHEDULED', scheduledAt: '2099-11-26T03:00:00.000Z', proposedTimes: [],

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { HiringPost } from '@/shared/schemas'
 import { activeApplicationCount, closePostQuestion, pipelineSummary } from '../hiring-pipeline-summary'
 
-const counts = (c: Partial<Record<'APPLIED' | 'REVIEWING' | 'INTERVIEWING' | 'OFFERED' | 'HIRED', number>> = {}) =>
-  ({ APPLIED: 0, REVIEWING: 0, INTERVIEWING: 0, OFFERED: 0, HIRED: 0, ...c })
+const counts = (c: Partial<Record<'APPLIED' | 'INTERVIEWING' | 'OFFERED' | 'HIRED', number>> = {}) =>
+  ({ APPLIED: 0, INTERVIEWING: 0, OFFERED: 0, HIRED: 0, ...c })
 const post = (change: Partial<HiringPost>): Pick<HiringPost, 'openings' | 'hiredCount' | 'pipeline'> => ({
   openings: 2, hiredCount: 0, pipeline: counts(), ...change,
 })
@@ -14,8 +14,8 @@ describe('pipelineSummary', () => {
     expect(text).toBe('3 new · 1 interview · 1 offer · 1 of 2 filled')
   })
 
-  it('adds the shortlisted step and leaves out zero parts', () => {
-    expect(pipelineSummary(post({ pipeline: counts({ REVIEWING: 2 }), hiredCount: 0 }))).toBe('2 shortlisted · 0 of 2 filled')
+  it('leaves out zero parts', () => {
+    expect(pipelineSummary(post({ pipeline: counts({ INTERVIEWING: 2 }), hiredCount: 0 }))).toBe('2 interviews · 0 of 2 filled')
     expect(pipelineSummary(post({ pipeline: counts({ INTERVIEWING: 4, OFFERED: 2 }) }))).toBe('4 interviews · 2 offers · 0 of 2 filled')
   })
 
@@ -35,7 +35,7 @@ describe('pipelineSummary', () => {
 
 describe('activeApplicationCount', () => {
   it('adds the 4 active steps, not HIRED', () => {
-    expect(activeApplicationCount(counts({ APPLIED: 2, REVIEWING: 1, INTERVIEWING: 1, OFFERED: 1, HIRED: 9 }))).toBe(5)
+    expect(activeApplicationCount(counts({ APPLIED: 2, INTERVIEWING: 1, OFFERED: 1, HIRED: 9 }))).toBe(4)
     expect(activeApplicationCount(undefined)).toBe(0)
   })
 })
