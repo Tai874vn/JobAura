@@ -113,11 +113,12 @@ export function PostComposer({
           >
             <ImagePlus className="h-4 w-4 text-primary" /> Photo
           </button>
+          {/* Portfolio posts are for candidates (/jobs/new); recruiters get a shortcut to their hiring posts instead. */}
           <Link
-            href="/jobs/new"
+            href={user.role === 'employer' ? '/my-hiring-posts' : '/jobs/new'}
             className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted transition hover:bg-surface-muted hover:text-primary"
           >
-            <BriefcaseBusiness className="h-4 w-4 text-primary" /> Post portfolio
+            <BriefcaseBusiness className="h-4 w-4 text-primary" /> {user.role === 'employer' ? 'Hiring post' : 'Post portfolio'}
           </Link>
         </div>
       </Card>
