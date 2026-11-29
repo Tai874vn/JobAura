@@ -126,7 +126,7 @@ export function MyApplicationPanel({ application, backHref }: { application: App
     setDialogError(null)
   }
 
-  async function perform(act: PanelAction) {
+  async function sendAction(act: PanelAction) {
     setNotice(null)
     const updated = await mutation.mutateAsync(act)
     refreshClosedPostAfterAccept(act, updated)
@@ -139,7 +139,7 @@ export function MyApplicationPanel({ application, backHref }: { application: App
   }
   async function fromDialog(act: PanelAction) {
     setDialogError(null)
-    const result = await runDialogAction(() => perform(act), (error) => getErrorMessage(error, 'Could not save this change. Please try again.'))
+    const result = await runDialogAction(() => sendAction(act), (error) => getErrorMessage(error, 'Could not save this change. Please try again.'))
     if ('error' in result) setDialogError(result.error)
     else closeDialog()
   }
@@ -196,7 +196,7 @@ export function MyApplicationPanel({ application, backHref }: { application: App
                   pending={pending}
                   onStale={setNotice}
                   // The card shows the server's sentence if the step is refused.
-                  onAction={(action) => perform({ type: 'interview', interviewId: interview.id, action })}
+                  onAction={(action) => sendAction({ type: 'interview', interviewId: interview.id, action })}
                 />
               ))}
             </div>

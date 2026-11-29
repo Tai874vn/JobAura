@@ -76,7 +76,7 @@ export function ContractsPage() {
   const fromAddress = params.selection
 
   const hrefFor = (next: Record<string, string | null>) => hrefWith(pathname, searchParams.toString(), next)
-  const go = (next: Record<string, string | null>, mode: 'push' | 'replace' = 'replace') =>
+  const updateUrlQuery = (next: Record<string, string | null>, mode: 'push' | 'replace' = 'replace') =>
     router[mode](hrefFor(next), { scroll: false })
 
   // The opened item is read first: with no ?tab= (a notification link) its side picks the tab.
@@ -156,10 +156,10 @@ export function ContractsPage() {
   // The tab may come from the opened item (no ?tab=): write it, so Back, the chips and the new contract keep it.
   const backHref = hrefFor({ proposal: null, contract: null, tab })
   const hrefOf = (row: Row) => hrefFor(row.kind === 'proposal' ? { proposal: String(row.id), contract: null, tab } : { contract: String(row.id), proposal: null, tab })
-  const select = (row: Row) => go(row.kind === 'proposal' ? { proposal: String(row.id), contract: null, tab } : { contract: String(row.id), proposal: null, tab }, 'push')
+  const openRow = (row: Row) => updateUrlQuery(row.kind === 'proposal' ? { proposal: String(row.id), contract: null, tab } : { contract: String(row.id), proposal: null, tab }, 'push')
   const contractHref = (id: number) => hrefFor({ contract: String(id), proposal: null, tab })
 
-  function panel() {
+  function renderDetailPanel() {
     if (!user) return null
     if (!selection) {
       return isPending || isPlaceholderData ? <PanelLoading backHref={backHref} /> : null
@@ -187,7 +187,7 @@ export function ContractsPage() {
           backHref={backHref}
           contractHref={contractHref}
           // Accepting made a contract: the page opens it (the proposal was just read again, so Back shows the new list).
-          onAccepted={(contractId) => go({ proposal: null, contract: String(contractId), tab })}
+          onAccepted={(contractId) => updateUrlQuery({ proposal: null, contract: String(contractId), tab })}
         />
       )
     }
@@ -210,7 +210,7 @@ export function ContractsPage() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => go({ tab: key, proposal: null, contract: null })}
+                  onClick={() => updateUrlQuery({ tab: key, proposal: null, contract: null })}
                   className={cn(
                     '-mb-px inline-flex shrink-0 items-center border-b-2 px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-bright',
                     active ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground',
@@ -228,7 +228,7 @@ export function ContractsPage() {
                 key={key}
                 type="button"
                 aria-pressed={key === filter}
-                onClick={() => go({ filter: key === 'all' ? null : key, proposal: null, contract: null, tab })}
+                onClick={() => updateUrlQuery({ filter: key === 'all' ? null : key, proposal: null, contract: null, tab })}
                 className={cn(
                   'interaction rounded-full border px-3 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright',
                   key === filter ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted hover:text-foreground',
@@ -259,7 +259,7 @@ export function ContractsPage() {
                       viewerId={viewerId}
                       href={hrefOf(row)}
                       selected={selection?.kind === row.kind && selection.id === row.id}
-                      onSelect={() => select(row)}
+                      onSelect={() => openRow(row)}
                     />
                   </li>
                 ))}
@@ -271,7 +271,7 @@ export function ContractsPage() {
           </div>
 
           <div className={cn('min-h-0 min-w-0', phoneView ? 'max-lg:motion-drawer fixed inset-x-0 bottom-0 top-16 z-30 overflow-hidden bg-background lg:static lg:z-auto lg:bg-transparent' : 'hidden lg:block')}>
-            {panel()}
+            {renderDetailPanel()}
           </div>
         </div>
       </div>

@@ -68,7 +68,7 @@ export function MyApplicationsPage() {
     },
     [pathname, searchParams],
   )
-  const go = (next: Record<string, string | null>, mode: 'push' | 'replace' = 'replace') =>
+  const updateUrlQuery = (next: Record<string, string | null>, mode: 'push' | 'replace' = 'replace') =>
     router[mode](hrefFor(next), { scroll: false })
 
   const params = myApplicationsParams(page)
@@ -130,7 +130,7 @@ export function MyApplicationsPage() {
                       application={row}
                       href={hrefFor({ application: String(row.id) })}
                       selected={row.id === selectedId}
-                      onSelect={() => go({ application: String(row.id) }, 'push')}
+                      onSelect={() => updateUrlQuery({ application: String(row.id) }, 'push')}
                     />
                   </li>
                 ))}
@@ -143,7 +143,7 @@ export function MyApplicationsPage() {
               />
             ) : null}
             <div className="mt-4">
-              <Pagination page={page} totalPages={totalPages} boxed label="Application pages" onPage={(next) => go({ page: next > 1 ? String(next) : null, application: null })} />
+              <Pagination page={page} totalPages={totalPages} boxed label="Application pages" onPage={(next) => updateUrlQuery({ page: next > 1 ? String(next) : null, application: null })} />
             </div>
           </div>
 

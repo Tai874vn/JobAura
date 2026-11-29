@@ -97,16 +97,16 @@ export function MyHiringPostsPage() {
   const editId = Number(searchParams.get("edit")) || null;
   const editing = editId ? allPosts.find((post) => post.id === editId) ?? found.find((post) => post.id === editId) ?? null : null;
 
-  function go(next: Partial<MyPostsFilters>, page = 1) {
+  function updateUrlQuery(next: Partial<MyPostsFilters>, page = 1) {
     replaceUrlInPlace(myPostsHref(pathname, { ...applied, ...next }, page));
   }
   function reset() {
     setKeyword("");
-    go({ keyword: "", status: "" });
+    updateUrlQuery({ keyword: "", status: "" });
   }
   // Open and Closed replace each other; ticking the chosen one again shows all posts.
   function setStatusFilter(status: MyPostsStatus) {
-    go({ status: applied.status === status ? "" : status });
+    updateUrlQuery({ status: applied.status === status ? "" : status });
   }
   // Opening the form keeps the filters and page; closing it drops only ?edit.
   function openEdit(id: number) {
@@ -162,7 +162,7 @@ export function MyHiringPostsPage() {
         }
         search={
           <form role="search" aria-label="Search my hiring posts"
-            onSubmit={(event) => { event.preventDefault(); go({ keyword }); }}
+            onSubmit={(event) => { event.preventDefault(); updateUrlQuery({ keyword }); }}
             className="field-shell flex min-w-0 items-center gap-2 rounded-xl border border-[#d1ddd1] bg-surface p-2 sm:h-[68px] sm:pl-3">
             <label className="flex min-w-0 flex-1 items-center gap-2.5 px-2">
               <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function MyHiringPostsPage() {
           <FilterPanel intro="Show the posts you are working on." onReset={reset} canReset={searching}>
             {/* Counts are of the posts the keyword finds, worked out here: the backend sends no facet counts for them. */}
             <FilterGroup title="Status" last>
-              <FilterChoice label="All posts" checked={!applied.status} count={matches.data ? found.length : undefined} onChange={() => go({ status: "" })} />
+              <FilterChoice label="All posts" checked={!applied.status} count={matches.data ? found.length : undefined} onChange={() => updateUrlQuery({ status: "" })} />
               <FilterChoice label="Open" checked={applied.status === "open"} count={matches.data ? counts.open : undefined} onChange={() => setStatusFilter("open")} />
               <FilterChoice label="Closed" checked={applied.status === "closed"} count={matches.data ? counts.closed : undefined} onChange={() => setStatusFilter("closed")} />
             </FilterGroup>
@@ -195,7 +195,7 @@ export function MyHiringPostsPage() {
                   buttonClassName="h-[42px] rounded-lg border border-transparent bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:border-border focus-visible:ring-2 focus-visible:ring-primary"
                   icon={<ArrowDownWideNarrow className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   options={(Object.keys(myPostsSortLabels) as MyPostsSort[]).map((sort) => ({ value: sort, label: myPostsSortLabels[sort] }))}
-                  onChange={(next) => go({ sort: next as MyPostsSort })} />
+                  onChange={(next) => updateUrlQuery({ sort: next as MyPostsSort })} />
               </>
             }
             summary={arranged.length ? (
@@ -242,7 +242,7 @@ export function MyHiringPostsPage() {
           )
         }
         pagination={!matches.isPending && !matches.isError && shownPage.items.length ? (
-          <Pagination page={shownPage.page} totalPages={shownPage.totalPages} onPage={(next) => go({}, next)} label="My hiring post pages" boxed />
+          <Pagination page={shownPage.page} totalPages={shownPage.totalPages} onPage={(next) => updateUrlQuery({}, next)} label="My hiring post pages" boxed />
         ) : undefined} />
 
       <ConfirmActionDialog

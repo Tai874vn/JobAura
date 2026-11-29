@@ -111,7 +111,7 @@ export function HiringPostsPage() {
   const pastLastPage = rolesPastLastPage(total, totalPages);
 
   // @find hiring-posts filters apply-to-url url [all] — writes filters to the address in place (no server navigation)
-  function go(next: Partial<Filters>, nextPage = 1) {
+  function updateUrlQuery(next: Partial<Filters>, nextPage = 1) {
     const merged = { ...applied, ...next };
     const url = new URLSearchParams();
     for (const key of filterKeys) if (merged[key].trim()) url.set(key, merged[key].trim());
@@ -122,16 +122,16 @@ export function HiringPostsPage() {
   // @find hiring-posts search submit logic [all]
   function search(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    go({ keyword, location });
+    updateUrlQuery({ keyword, location });
   }
   function toggle(key: MultiKey, value: string) {
-    go({ [key]: toggleListValue(applied[key], value) });
+    updateUrlQuery({ [key]: toggleListValue(applied[key], value) });
   }
   // @find hiring-posts filters reset logic [all]
   function reset() {
     setKeyword("");
     setLocation("");
-    go({ keyword: "", occupation: "", level: "", employmentType: "", location: "" });
+    updateUrlQuery({ keyword: "", occupation: "", level: "", employmentType: "", location: "" });
   }
 
   const typeChoices = [...new Set([
@@ -179,7 +179,7 @@ export function HiringPostsPage() {
             buttonClassName="h-11 rounded-lg px-3 text-[15px] transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-primary"
             icon={<MapPin className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />}
             options={[{ value: "", label: "All locations" }, ...locations.map((item) => ({ value: item.value, label: item.value, count: item.count }))]}
-            onChange={(next) => { setLocation(next); go({ keyword, location: next }); }} />
+            onChange={(next) => { setLocation(next); updateUrlQuery({ keyword, location: next }); }} />
           </>
           ) : null}
           <button type="submit" className="interaction inline-flex h-[42px] shrink-0 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-[#066a48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-32">
@@ -194,8 +194,8 @@ export function HiringPostsPage() {
             <ExploreChip key={choice.label} active={Boolean(choice.code) && applied.occupation === choice.code}
               onClick={() => {
                 // A second click on the chosen occupation clears it; the filter column has no occupation group.
-                if (choice.code && applied.occupation === choice.code) { go({ occupation: "" }); return; }
-                setKeyword(choice.filter.keyword); go(choice.filter);
+                if (choice.code && applied.occupation === choice.code) { updateUrlQuery({ occupation: "" }); return; }
+                setKeyword(choice.filter.keyword); updateUrlQuery(choice.filter);
               }}>
               {choice.label}
             </ExploreChip>
@@ -211,7 +211,7 @@ export function HiringPostsPage() {
             <>
             {/* @find hiring-posts filters level ui [all] */}
             <FilterGroup title={config.filters.level.title}>
-              <FilterChoice label="All levels" checked={!applied.level} onChange={() => go({ level: "" })} />
+              <FilterChoice label="All levels" checked={!applied.level} onChange={() => updateUrlQuery({ level: "" })} />
               {config.filters.level.values.map((level) => (
                 <FilterChoice key={level} label={level} count={facets ? countOf(facets.levels, level) ?? 0 : undefined}
                   checked={listOf(applied.level).includes(level)} onChange={() => toggle("level", level)} />
@@ -224,7 +224,7 @@ export function HiringPostsPage() {
             <>
             {/* @find hiring-posts filters employment-type ui [all] */}
             <FilterGroup title={config.filters.employmentType.title}>
-              <FilterChoice label="All types" checked={!applied.employmentType} onChange={() => go({ employmentType: "" })} />
+              <FilterChoice label="All types" checked={!applied.employmentType} onChange={() => updateUrlQuery({ employmentType: "" })} />
               {typeChoices.map((type) => (
                 <FilterChoice key={type} label={type} count={facets ? countOf(facets.employmentTypes, type) ?? 0 : undefined}
                   checked={listOf(applied.employmentType).includes(type)} onChange={() => toggle("employmentType", type)} />
@@ -238,11 +238,11 @@ export function HiringPostsPage() {
             {/* @find hiring-posts filters location ui [all] — Location group in the filter column */}
             {/* The backend matches one location at a time, so these choices replace each other. */}
             <FilterGroup title={config.filters.location.title} last>
-              <FilterChoice label="All locations" checked={!applied.location} onChange={() => { setLocation(""); go({ location: "" }); }} />
+              <FilterChoice label="All locations" checked={!applied.location} onChange={() => { setLocation(""); updateUrlQuery({ location: "" }); }} />
               {locationChoices.map((value) => (
                 <FilterChoice key={value} label={value} count={countOf(facets?.locations.length ? facets.locations : locations, value)}
                   checked={applied.location.toLowerCase() === value.toLowerCase()}
-                  onChange={() => { const next = applied.location.toLowerCase() === value.toLowerCase() ? "" : value; setLocation(next); go({ location: next }); }} />
+                  onChange={() => { const next = applied.location.toLowerCase() === value.toLowerCase() ? "" : value; setLocation(next); updateUrlQuery({ location: next }); }} />
               ))}
             </FilterGroup>
             </>
@@ -275,7 +275,7 @@ export function HiringPostsPage() {
                 buttonClassName="h-[42px] rounded-lg border border-transparent bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:border-border focus-visible:ring-2 focus-visible:ring-primary"
                 icon={<ArrowDownWideNarrow className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 options={config.sorts.map((sort) => ({ value: sort.value, label: sort.label }))}
-                onChange={(next) => go({ sort: next === "newest" ? "" : next })} />
+                onChange={(next) => updateUrlQuery({ sort: next === "newest" ? "" : next })} />
             </>
           }
           summary={total
@@ -309,7 +309,7 @@ export function HiringPostsPage() {
       // @find hiring-posts pagination pages ui [all]
       pagination={!query.isPending && !query.isError && posts.length ? (
         <>
-          <Pagination page={page} totalPages={totalPages} onPage={(next) => go({}, next)} label="Hiring post pages" boxed />
+          <Pagination page={page} totalPages={totalPages} onPage={(next) => updateUrlQuery({}, next)} label="Hiring post pages" boxed />
           {page === totalPages && pastLastPage > 0 ? (
             <p className="rounded-lg border border-border bg-surface px-4 py-3 text-center text-sm text-muted" role="note">
               That&apos;s the last page the list shows. {pastLastPage.toLocaleString("en-US")} more

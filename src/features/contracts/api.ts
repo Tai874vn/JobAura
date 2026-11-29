@@ -44,13 +44,13 @@ export function contentOf<T>(body: unknown): T {
 export function parsePage<T>(body: unknown, schema: z.ZodType<T>): Paginated<T> {
   const content = contentOf<Record<string, unknown> | undefined>(body)
   const rows = Array.isArray(content?.data) ? content.data : []
-  const num = (key: string, fallback: number) => (typeof content?.[key] === 'number' ? (content[key] as number) : fallback)
+  const numberField = (key: string, fallback: number) => (typeof content?.[key] === 'number' ? (content[key] as number) : fallback)
   return {
     data: rows.map((row) => schema.parse(row)),
-    total: num('total', rows.length),
-    page: num('page', 1),
-    pageSize: num('pageSize', rows.length),
-    totalPages: num('totalPages', 1),
+    total: numberField('total', rows.length),
+    page: numberField('page', 1),
+    pageSize: numberField('pageSize', rows.length),
+    totalPages: numberField('totalPages', 1),
   }
 }
 

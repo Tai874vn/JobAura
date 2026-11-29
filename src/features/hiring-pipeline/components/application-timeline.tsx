@@ -10,7 +10,7 @@
 import type { ApplicationEvent } from '@/shared/schemas'
 import { formatPipelineTime } from '../utils/format-time'
 
-const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
+const textOrNull = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
 const modeWords: Record<string, string> = { ONLINE: 'online', ONSITE: 'onsite', PHONE: 'phone' }
 
 /** "some_new_type" becomes "Some new type", so a type the frontend does not know yet still reads well. */
@@ -22,7 +22,7 @@ function humanize(type: string) {
 /** One line for a history row: the title, and a smaller detail line when the row has one. */
 export function describeEvent(event: ApplicationEvent): { title: string; detail?: string } {
   const data = event.data ?? {}
-  const note = text(data.note)
+  const note = textOrNull(data.note)
   const time = (value: unknown) => (typeof value === 'string' ? formatPipelineTime(value) : '')
   switch (event.type) {
     case 'applied':

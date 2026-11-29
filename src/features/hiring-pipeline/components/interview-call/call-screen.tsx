@@ -26,7 +26,7 @@ import type { CallConnection } from './call-stage'
 // The video part is loaded in the browser only (LiveKit needs the camera, the microphone and WebRTC).
 const CallStage = dynamic(() => import('./call-stage'), { ssr: false, loading: CallStageSkeleton })
 
-const positive = (value: string | null) => (value && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null)
+const positiveIdParam = (value: string | null) => (value && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null)
 
 function isMissing(error: unknown) {
   return error instanceof AxiosError && (error.response?.status === 404 || error.response?.status === 403)
@@ -61,7 +61,7 @@ export function CallScreen({ interviewId }: { interviewId: number }) {
   const searchParams = useSearchParams()
   const { user } = useSession()
   const userId = user?.id ?? 0
-  const applicationParam = positive(searchParams.get('application'))
+  const applicationParam = positiveIdParam(searchParams.get('application'))
 
   // Without ?application= the upcoming list tells which application this interview belongs to.
   // Data: pipelineApi.upcoming → GET /api/interviews/upcoming → NestjsBE/src/modules/hiring-pipeline/services/interviews.service.ts upcoming()

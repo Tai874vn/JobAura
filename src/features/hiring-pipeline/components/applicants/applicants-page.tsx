@@ -45,7 +45,7 @@ export function filledText(post: { openings?: number | null; hiredCount?: number
 }
 
 const tabKeys = new Set<string>(applicantTabs.map((tab) => tab.key))
-const positive = (value: string | null) => (value && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null)
+const positiveIdParam = (value: string | null) => (value && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null)
 
 function isMissing(error: unknown) {
   return error instanceof AxiosError && (error.response?.status === 404 || error.response?.status === 403)
@@ -79,11 +79,11 @@ export function ApplicantsPage({ postId }: { postId: number }) {
   const statusParam = searchParams.get('status') ?? 'all'
   const tab = tabKeys.has(statusParam) ? (statusParam as 'all' | ApplicationStatus) : 'all'
   const status = tab === 'all' ? undefined : tab
-  const page = positive(searchParams.get('page')) ?? 1
-  const applicationParam = positive(searchParams.get('application'))
+  const page = positiveIdParam(searchParams.get('page')) ?? 1
+  const applicationParam = positiveIdParam(searchParams.get('application'))
   const outcomeOnLoad = searchParams.get('outcome') === '1'
 
-  const go = useCallback(
+  const updateUrlQuery = useCallback(
     (next: Record<string, string | null>, mode: 'push' | 'replace' = 'replace') => {
       const url = new URLSearchParams(searchParams.toString())
       for (const [key, value] of Object.entries(next)) {
@@ -142,7 +142,7 @@ export function ApplicantsPage({ postId }: { postId: number }) {
   const otherPost = Boolean(loaded && loaded.hiringPostId !== postId)
   // With ?outcome=1 the panel waits for a fresh read, so the dialog opens (or not) from the real state.
   const selected = loaded && !otherPost && (!outcomeOnLoad || detail.isFetchedAfterMount) ? loaded : null
-  const onOutcomeShown = useCallback(() => go({ outcome: null }), [go])
+  const onOutcomeShown = useCallback(() => updateUrlQuery({ outcome: null }), [updateUrlQuery])
 
   if (postQuery.isError && isMissing(postQuery.error)) return <NotFound />
   if (post && !allowed) return <NotFound />
@@ -194,7 +194,7 @@ export function ApplicantsPage({ postId }: { postId: number }) {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => go({ status: key === 'all' ? null : key, page: null, application: null })}
+                  onClick={() => updateUrlQuery({ status: key === 'all' ? null : key, page: null, application: null })}
                   className={cn(
                     '-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-bright',
                     active ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground',
@@ -222,7 +222,7 @@ export function ApplicantsPage({ postId }: { postId: number }) {
                       application={row}
                       href={hrefFor({ application: String(row.id) })}
                       selected={row.id === selectedId}
-                      onSelect={() => go({ application: String(row.id) }, 'push')}
+                      onSelect={() => updateUrlQuery({ application: String(row.id) }, 'push')}
                     />
                   </li>
                 ))}
@@ -231,7 +231,7 @@ export function ApplicantsPage({ postId }: { postId: number }) {
               <p className="py-10 text-center text-sm text-muted">No applicants here yet.</p>
             )}
             <div className="mt-4">
-              <Pagination page={page} totalPages={totalPages} boxed label="Applicant pages" onPage={(next) => go({ page: next > 1 ? String(next) : null, application: null })} />
+              <Pagination page={page} totalPages={totalPages} boxed label="Applicant pages" onPage={(next) => updateUrlQuery({ page: next > 1 ? String(next) : null, application: null })} />
             </div>
           </div>
 

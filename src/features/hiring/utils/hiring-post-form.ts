@@ -45,23 +45,23 @@ export const emptyHiringPostDraft: HiringPostDraft = {
   closesAt: '', description: '', skills: [], requirements: '', salaryMin: '', salaryMax: '', openings: '1', keepHiring: false,
 }
 
-const text = (value?: string | null) => value ?? ''
+const textOrEmpty = (value?: string | null) => value ?? ''
 const number = (value?: number | null) => (value == null ? '' : String(value))
 
 export function draftFromPost(post: HiringPost): HiringPostDraft {
   return {
     title: post.title,
-    companyName: text(post.companyName),
-    occupationCode: text(post.occupationCode),
-    specialty: text(post.specialty),
-    legacyField: text(post.legacyField),
+    companyName: textOrEmpty(post.companyName),
+    occupationCode: textOrEmpty(post.occupationCode),
+    specialty: textOrEmpty(post.specialty),
+    legacyField: textOrEmpty(post.legacyField),
     yearsRequired: number(post.yearsRequired),
-    employmentType: text(post.employmentType),
-    location: text(post.location),
+    employmentType: textOrEmpty(post.employmentType),
+    location: textOrEmpty(post.location),
     closesAt: post.closesAt ? post.closesAt.slice(0, 10) : '',
     description: post.description,
     skills: post.skills ?? [],
-    requirements: text(post.requirements),
+    requirements: textOrEmpty(post.requirements),
     salaryMin: number(post.salaryMin),
     salaryMax: number(post.salaryMax),
     // null means no limit; a card without the number (older server) counts as 1 opening.

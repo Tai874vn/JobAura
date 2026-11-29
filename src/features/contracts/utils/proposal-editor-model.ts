@@ -45,11 +45,11 @@ export const MAX_MILESTONES = contractsConfig.proposal.maxMilestones
 export const MAX_AMOUNT = contractsConfig.proposal.maxAmount
 export const MAX_REFERENCES = contractsConfig.proposal.maxReferences
 
-const two = (n: number) => String(n).padStart(2, '0')
+const pad2 = (n: number) => String(n).padStart(2, '0')
 
 /** A Date as yyyy-mm-dd using the viewer's own calendar day. */
 export function toDayString(date: Date): string {
-  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
 }
 
 /** Today as yyyy-mm-dd (the screen passes this in, so the pure functions below stay easy to test). */

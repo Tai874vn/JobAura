@@ -97,8 +97,8 @@ const SHORTAGE = /^You have ([\d,]+) credits?; this milestone needs ([\d,]+)\. T
 export function creditsShortage(message: string | null | undefined): { available: number; needed: number } | null {
   const match = message ? SHORTAGE.exec(message.trim()) : null
   if (!match) return null
-  const num = (text: string) => Number(text.replace(/,/g, ''))
-  return { available: num(match[1]), needed: num(match[2]) }
+  const parseAmount = (text: string) => Number(text.replace(/,/g, ''))
+  return { available: parseAmount(match[1]), needed: parseAmount(match[2]) }
 }
 
 /** The amount "Ask to lower the amount" starts from: what the client has now (null when that is 0 or unknown). */

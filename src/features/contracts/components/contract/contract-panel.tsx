@@ -39,7 +39,7 @@ export function ContractPanel({ contract, viewerId, backHref }: { contract: Cont
   const other = isClient || !party ? contract.freelancer : contract.client
 
   const actions = contractActions(contract, viewerId)
-  const can = (action: ContractAction) => actions.includes(action)
+  const isAllowed = (action: ContractAction) => actions.includes(action)
   const current = currentMilestone(contract)
   const submitted = submittedMilestone(contract)
   const amendment = openAmendment(contract)
@@ -57,7 +57,7 @@ export function ContractPanel({ contract, viewerId, backHref }: { contract: Cont
     runAction,
     sendReview,
     askToLower,
-  } = useContractActions(contract, viewerId, can('fund'))
+  } = useContractActions(contract, viewerId, isAllowed('fund'))
 
   function openChat() {
     window.dispatchEvent(new CustomEvent(openChatEventName, { detail: { userId: other.id } }))
@@ -72,7 +72,7 @@ export function ContractPanel({ contract, viewerId, backHref }: { contract: Cont
         party={party}
         isClient={isClient}
         notice={notice}
-        canReview={can('review')}
+        canReview={isAllowed('review')}
         pending={pending}
         onReview={() => openDialog({ type: 'review' })}
       />
@@ -91,9 +91,9 @@ export function ContractPanel({ contract, viewerId, backHref }: { contract: Cont
           contract={contract}
           viewerId={viewerId}
           pending={pending}
-          onAccept={can('acceptAmendment') ? () => openDialog({ type: 'acceptAmendment', amendmentId: amendment.id }) : undefined}
-          onDecline={can('declineAmendment') ? () => openDialog({ type: 'declineAmendment', amendmentId: amendment.id }) : undefined}
-          onWithdraw={can('withdrawAmendment') ? () => openDialog({ type: 'withdrawAmendment', amendmentId: amendment.id }) : undefined}
+          onAccept={isAllowed('acceptAmendment') ? () => openDialog({ type: 'acceptAmendment', amendmentId: amendment.id }) : undefined}
+          onDecline={isAllowed('declineAmendment') ? () => openDialog({ type: 'declineAmendment', amendmentId: amendment.id }) : undefined}
+          onWithdraw={isAllowed('withdrawAmendment') ? () => openDialog({ type: 'withdrawAmendment', amendmentId: amendment.id }) : undefined}
         />
       ) : null}
       {active ? (
@@ -101,9 +101,9 @@ export function ContractPanel({ contract, viewerId, backHref }: { contract: Cont
           contract={contract}
           viewerId={viewerId}
           pending={pending}
-          onAccept={can('acceptEnd') ? () => openDialog({ type: 'acceptEnd' }) : undefined}
-          onDecline={can('declineEnd') ? () => openDialog({ type: 'declineEnd' }) : undefined}
-          onWithdraw={can('withdrawEnd') ? () => openDialog({ type: 'withdrawEnd' }) : undefined}
+          onAccept={isAllowed('acceptEnd') ? () => openDialog({ type: 'acceptEnd' }) : undefined}
+          onDecline={isAllowed('declineEnd') ? () => openDialog({ type: 'declineEnd' }) : undefined}
+          onWithdraw={isAllowed('withdrawEnd') ? () => openDialog({ type: 'withdrawEnd' }) : undefined}
         />
       ) : null}
 
@@ -131,7 +131,7 @@ export function ContractPanel({ contract, viewerId, backHref }: { contract: Cont
         dialogError={dialogError}
         pending={pending}
         availableCredits={availableCredits}
-        canProposeAmendment={can('proposeAmendment')}
+        canProposeAmendment={isAllowed('proposeAmendment')}
         onClose={closeDialog}
         onRunAction={runAction}
         onSendReview={sendReview}

@@ -154,7 +154,7 @@ export function CandidateDirectoryPage() {
     applied.minYears !== undefined &&
     !(candidateMinYearsPresets as readonly number[]).includes(applied.minYears)
 
-  function go(next: Partial<CandidateListFilters>, nextPage = 1) {
+  function updateUrlQuery(next: Partial<CandidateListFilters>, nextPage = 1) {
     const merged: CandidateListFilters = { ...applied, ...next }
     if (!merged.occupation.trim()) merged.includeRelated = false
     replaceUrlInPlace(buildCandidatesHref(pathname, merged, nextPage))
@@ -162,34 +162,34 @@ export function CandidateDirectoryPage() {
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    go({ keyword, location })
+    updateUrlQuery({ keyword, location })
   }
 
   function applySkillDraft() {
     const trimmed = skillDraft.trim()
-    if (trimmed !== applied.skill) go({ skill: trimmed })
+    if (trimmed !== applied.skill) updateUrlQuery({ skill: trimmed })
   }
 
   function applyLocationDraft() {
     const trimmed = location.trim()
-    if (trimmed !== applied.location) go({ location: trimmed })
+    if (trimmed !== applied.location) updateUrlQuery({ location: trimmed })
   }
 
   function applyMinYearsDraft() {
     const trimmed = minYearsDraft.trim()
     if (!trimmed) {
-      if (applied.minYears !== undefined) go({ minYears: undefined })
+      if (applied.minYears !== undefined) updateUrlQuery({ minYears: undefined })
       return
     }
     const parsedYears = Number(trimmed)
     if (!Number.isFinite(parsedYears) || parsedYears <= 0) {
       setMinYearsDraft('')
-      if (applied.minYears !== undefined) go({ minYears: undefined })
+      if (applied.minYears !== undefined) updateUrlQuery({ minYears: undefined })
       return
     }
     const clamped = Math.min(40, Math.floor(parsedYears))
     setMinYearsDraft(String(clamped))
-    if (clamped !== applied.minYears) go({ minYears: clamped })
+    if (clamped !== applied.minYears) updateUrlQuery({ minYears: clamped })
   }
 
   function reset() {
@@ -197,7 +197,7 @@ export function CandidateDirectoryPage() {
     setLocation('')
     setSkillDraft('')
     setMinYearsDraft('')
-    go({
+    updateUrlQuery({
       keyword: '',
       location: '',
       skill: '',
@@ -279,7 +279,7 @@ export function CandidateDirectoryPage() {
                 <ExploreChip
                   key={popularSkill}
                   active={active}
-                  onClick={() => go({ skill: active ? '' : popularSkill })}
+                  onClick={() => updateUrlQuery({ skill: active ? '' : popularSkill })}
                 >
                   {popularSkill}
                 </ExploreChip>
@@ -301,8 +301,8 @@ export function CandidateDirectoryPage() {
               value={applied.occupation}
               emptyLabel="Any occupation"
               placeholder="e.g. web developer"
-              onPick={(hit) => go({ occupation: hit.code })}
-              onClear={() => go({ occupation: '', includeRelated: false })}
+              onPick={(hit) => updateUrlQuery({ occupation: hit.code })}
+              onClear={() => updateUrlQuery({ occupation: '', includeRelated: false })}
             />
             <div className="flex items-center gap-1.5">
               <label
@@ -316,7 +316,7 @@ export function CandidateDirectoryPage() {
                   className="h-4 w-4 accent-primary"
                   checked={applied.includeRelated}
                   disabled={!applied.occupation}
-                  onChange={(event) => go({ includeRelated: event.target.checked })}
+                  onChange={(event) => updateUrlQuery({ includeRelated: event.target.checked })}
                 />
                 Include related occupations
               </label>
@@ -336,14 +336,14 @@ export function CandidateDirectoryPage() {
             <FilterChoice
               label="All levels"
               checked={!applied.level}
-              onChange={() => go({ level: '' })}
+              onChange={() => updateUrlQuery({ level: '' })}
             />
             {config.filters.level.values.map((level) => (
               <FilterChoice
                 key={level}
                 label={level}
                 checked={applied.level === level}
-                onChange={() => go({ level: applied.level === level ? '' : level })}
+                onChange={() => updateUrlQuery({ level: applied.level === level ? '' : level })}
               />
             ))}
           </FilterGroup>
@@ -356,21 +356,21 @@ export function CandidateDirectoryPage() {
             <FilterChoice
               label="Any experience"
               checked={applied.minYears === undefined}
-              onChange={() => go({ minYears: undefined })}
+              onChange={() => updateUrlQuery({ minYears: undefined })}
             />
             {candidateMinYearsPresets.map((years) => (
               <FilterChoice
                 key={years}
                 label={`${years}+ years`}
                 checked={applied.minYears === years}
-                onChange={() => go({ minYears: applied.minYears === years ? undefined : years })}
+                onChange={() => updateUrlQuery({ minYears: applied.minYears === years ? undefined : years })}
               />
             ))}
             {isCustomMinYears ? (
               <FilterChoice
                 label={`${applied.minYears}+ years`}
                 checked
-                onChange={() => go({ minYears: undefined })}
+                onChange={() => updateUrlQuery({ minYears: undefined })}
               />
             ) : null}
             <label className="grid gap-1 pt-1">
@@ -426,7 +426,7 @@ export function CandidateDirectoryPage() {
                     aria-label="Clear skill filter"
                     onClick={() => {
                       setSkillDraft('')
-                      go({ skill: '' })
+                      updateUrlQuery({ skill: '' })
                     }}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
                   >
@@ -439,7 +439,7 @@ export function CandidateDirectoryPage() {
                   <FilterChoice
                     label="All skills"
                     checked={!applied.skill}
-                    onChange={() => go({ skill: '' })}
+                    onChange={() => updateUrlQuery({ skill: '' })}
                   />
                   {sidebarSkills.map((item) => {
                     const checked = applied.skill.toLowerCase() === item.toLowerCase()
@@ -448,7 +448,7 @@ export function CandidateDirectoryPage() {
                         key={item}
                         label={item}
                         checked={checked}
-                        onChange={() => go({ skill: checked ? '' : item })}
+                        onChange={() => updateUrlQuery({ skill: checked ? '' : item })}
                       />
                     )
                   })}
@@ -488,7 +488,7 @@ export function CandidateDirectoryPage() {
                     aria-label="Clear location filter"
                     onClick={() => {
                       setLocation('')
-                      go({ location: '' })
+                      updateUrlQuery({ location: '' })
                     }}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
                   >
@@ -507,14 +507,14 @@ export function CandidateDirectoryPage() {
                 <FilterChoice
                   label="Has portfolio"
                   checked
-                  onChange={() => go({ hasPortfolio: false })}
+                  onChange={() => updateUrlQuery({ hasPortfolio: false })}
                 />
               ) : null}
               {applied.hasCertification ? (
                 <FilterChoice
                   label="Has certifications"
                   checked
-                  onChange={() => go({ hasCertification: false })}
+                  onChange={() => updateUrlQuery({ hasCertification: false })}
                 />
               ) : null}
             </FilterGroup>
@@ -638,7 +638,7 @@ export function CandidateDirectoryPage() {
           <Pagination
             page={page}
             totalPages={totalPages}
-            onPage={(next) => go({}, next)}
+            onPage={(next) => updateUrlQuery({}, next)}
             label="Candidate pages"
             boxed
           />

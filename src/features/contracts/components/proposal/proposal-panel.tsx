@@ -49,7 +49,7 @@ const doneText: Record<Act['type'], string> = {
   withdraw: 'Proposal withdrawn.',
 }
 
-function run(id: number, act: Act): Promise<ProposalDetail> {
+function runProposalAction(id: number, act: Act): Promise<ProposalDetail> {
   switch (act.type) {
     case 'accept':
       return contractsApi.accept(id, act.version)
@@ -96,7 +96,7 @@ export function ProposalPanel({
     setDialog(null)
     setDialogError(null)
   }
-  const mutation = useContractMutation(contractKeys.proposal(proposal.id, viewerId), (act: Act) => run(proposal.id, act), {
+  const mutation = useContractMutation(contractKeys.proposal(proposal.id, viewerId), (act: Act) => runProposalAction(proposal.id, act), {
     // Every refusal is told on the screen itself (a dialog or the notice), never by a toast.
     quietErrors: () => true,
     // Close the dialog in the same render batch as setQueryData so our own success never triggers the stale-dialog notice.
@@ -120,7 +120,7 @@ export function ProposalPanel({
     setDialogError(null)
   }
 
-  async function perform(act: Act) {
+  async function sendAction(act: Act) {
     setNotice(null)
     const detail = await mutation.mutateAsync(act)
     toast.success(doneText[act.type])
@@ -128,7 +128,7 @@ export function ProposalPanel({
   }
   async function fromDialog(act: Act) {
     setDialogError(null)
-    const result = await runDialogAction(() => perform(act), (error) => getErrorMessage(error, 'Could not save this change. Please try again.'))
+    const result = await runDialogAction(() => sendAction(act), (error) => getErrorMessage(error, 'Could not save this change. Please try again.'))
     if ('error' in result) setDialogError(result.error)
     else closeDialog()
   }

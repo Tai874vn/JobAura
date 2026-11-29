@@ -134,31 +134,31 @@ export function JobListView() {
   const searching = activeFilterCount > 0 || Boolean(applied.keyword)
   const priceRangeId = activePriceRangeId(applied.minPrice, applied.maxPrice)
 
-  function go(next: Partial<JobListFilters>, nextPage = 1) {
+  function updateUrlQuery(next: Partial<JobListFilters>, nextPage = 1) {
     const merged: JobListFilters = { ...applied, ...next }
     replaceUrlInPlace(buildJobsHref(pathname, merged, nextPage))
   }
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    go({ keyword })
+    updateUrlQuery({ keyword })
   }
 
   function selectCategory(categoryId?: number) {
-    go({ categoryId, subcategoryId: undefined })
+    updateUrlQuery({ categoryId, subcategoryId: undefined })
   }
 
   function togglePriceRange(range: JobPriceRange) {
     if (priceRangeId === range.id) {
-      go({ minPrice: undefined, maxPrice: undefined })
+      updateUrlQuery({ minPrice: undefined, maxPrice: undefined })
       return
     }
-    go({ minPrice: range.minPrice, maxPrice: range.maxPrice })
+    updateUrlQuery({ minPrice: range.minPrice, maxPrice: range.maxPrice })
   }
 
   function reset() {
     setKeyword('')
-    go({
+    updateUrlQuery({
       keyword: '',
       categoryId: undefined,
       subcategoryId: undefined,
@@ -224,7 +224,7 @@ export function JobListView() {
                     onClick={() => {
                       const nextKeyword = active ? '' : term
                       setKeyword(nextKeyword)
-                      go({ keyword: nextKeyword })
+                      updateUrlQuery({ keyword: nextKeyword })
                     }}
                   >
                     {term}
@@ -286,7 +286,7 @@ export function JobListView() {
                 <FilterChoice
                   label="All specialties"
                   checked={applied.subcategoryId === undefined}
-                  onChange={() => go({ subcategoryId: undefined })}
+                  onChange={() => updateUrlQuery({ subcategoryId: undefined })}
                 />
                 {subcategories.map((subcategory) => {
                   const checked = applied.subcategoryId === subcategory.id
@@ -295,7 +295,7 @@ export function JobListView() {
                       key={subcategory.id}
                       label={subcategory.name}
                       checked={checked}
-                      onChange={() => go({ subcategoryId: checked ? undefined : subcategory.id })}
+                      onChange={() => updateUrlQuery({ subcategoryId: checked ? undefined : subcategory.id })}
                     />
                   )
                 })}
@@ -308,7 +308,7 @@ export function JobListView() {
               <FilterChoice
                 label="All prices"
                 checked={priceRangeId === ''}
-                onChange={() => go({ minPrice: undefined, maxPrice: undefined })}
+                onChange={() => updateUrlQuery({ minPrice: undefined, maxPrice: undefined })}
               />
               {jobPriceRanges.map((range) => (
                 <FilterChoice
@@ -322,7 +322,7 @@ export function JobListView() {
                 <FilterChoice
                   label={customPriceRangeLabel(applied.minPrice, applied.maxPrice)}
                   checked
-                  onChange={() => go({ minPrice: undefined, maxPrice: undefined })}
+                  onChange={() => updateUrlQuery({ minPrice: undefined, maxPrice: undefined })}
                 />
               ) : null}
             </FilterGroup>
@@ -352,7 +352,7 @@ export function JobListView() {
                   buttonClassName="h-[42px] rounded-lg border border-transparent bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:border-border focus-visible:ring-2 focus-visible:ring-primary"
                   icon={<ArrowDownWideNarrow className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   options={config.sorts.map((sort) => ({ value: sort.value, label: sort.label }))}
-                  onChange={(next) => go({ sort: next as JobSort })}
+                  onChange={(next) => updateUrlQuery({ sort: next as JobSort })}
                 />
               </>
             }
@@ -437,7 +437,7 @@ export function JobListView() {
             <Pagination
               page={page}
               totalPages={totalPages}
-              onPage={(next) => go({}, next)}
+              onPage={(next) => updateUrlQuery({}, next)}
               label="Portfolio pages"
               boxed
             />

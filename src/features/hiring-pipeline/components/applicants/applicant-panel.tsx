@@ -151,7 +151,7 @@ export function ApplicantPanel({
   }
 
   /** Runs an action; a thrown error means the server said no, and the caller shows its sentence. */
-  async function perform(act: PanelAction) {
+  async function sendAction(act: PanelAction) {
     setNotice(null)
     await mutation.mutateAsync(act)
     if (act.type === 'interview' && act.action.type === 'complete') setOutcomeOpen(true)
@@ -164,7 +164,7 @@ export function ApplicantPanel({
   }
   async function fromDialog(act: PanelAction) {
     setDialogError(null)
-    const result = await runDialogAction(() => perform(act), (error) => getErrorMessage(error, 'Could not save this change. Please try again.'))
+    const result = await runDialogAction(() => sendAction(act), (error) => getErrorMessage(error, 'Could not save this change. Please try again.'))
     if ('error' in result) setDialogError(result.error)
     else closeDialog()
   }
@@ -288,7 +288,7 @@ export function ApplicantPanel({
                   pending={pending}
                   onStale={setNotice}
                   onAction={(action) => {
-                    const run = perform({ type: 'interview', interviewId: interview.id, action })
+                    const run = sendAction({ type: 'interview', interviewId: interview.id, action })
                     // Mark as done has no dialog to show an error in; the toast already told the recruiter.
                     return action.type === 'complete' ? run.catch(() => undefined) : run
                   }}

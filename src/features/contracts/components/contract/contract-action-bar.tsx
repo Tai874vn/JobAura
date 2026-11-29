@@ -98,15 +98,15 @@ export function ContractActionBar({
   onOpenDialog: (dialog: ContractDialog) => void
   onOpenChat: () => void
 }) {
-  const can = (action: ContractAction) => actions.includes(action)
+  const isAllowed = (action: ContractAction) => actions.includes(action)
   return (
     <div className="mt-4 flex flex-wrap gap-2 pr-24 lg:pr-0">
-      {can('proposeAmendment') ? (
+      {isAllowed('proposeAmendment') ? (
         <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={() => onOpenDialog({ type: 'proposeAmendment' })}>Propose a change</Button>
       ) : null}
-      {can('endNow') ? <Button type="button" variant="danger" size="sm" disabled={pending} onClick={() => onOpenDialog({ type: 'endNow' })}>End contract</Button> : null}
-      {can('requestEnd') ? <Button type="button" variant="danger" size="sm" disabled={pending} onClick={() => onOpenDialog({ type: 'requestEnd' })}>Ask to end</Button> : null}
-      {can('message') ? (
+      {isAllowed('endNow') ? <Button type="button" variant="danger" size="sm" disabled={pending} onClick={() => onOpenDialog({ type: 'endNow' })}>End contract</Button> : null}
+      {isAllowed('requestEnd') ? <Button type="button" variant="danger" size="sm" disabled={pending} onClick={() => onOpenDialog({ type: 'requestEnd' })}>Ask to end</Button> : null}
+      {isAllowed('message') ? (
         <Button type="button" variant="ghost" size="sm" onClick={onOpenChat}>
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
           Message {otherName.split(' ')[0]}

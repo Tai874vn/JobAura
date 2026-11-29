@@ -51,13 +51,13 @@ function parseDetail(body: unknown): ApplicationDetail {
 
 function parsePage(content: Record<string, unknown> | undefined): Paginated<ApplicationDetail> {
   const rows = Array.isArray(content?.data) ? content.data : []
-  const num = (key: string, fallback: number) => (typeof content?.[key] === 'number' ? (content[key] as number) : fallback)
+  const numberField = (key: string, fallback: number) => (typeof content?.[key] === 'number' ? (content[key] as number) : fallback)
   return {
     data: rows.map((row) => applicationDetailSchema.parse(row)),
-    total: num('total', num('totalRow', rows.length)),
-    page: num('page', num('pageIndex', 1)),
-    pageSize: num('pageSize', rows.length),
-    totalPages: num('totalPages', 1),
+    total: numberField('total', numberField('totalRow', rows.length)),
+    page: numberField('page', numberField('pageIndex', 1)),
+    pageSize: numberField('pageSize', rows.length),
+    totalPages: numberField('totalPages', 1),
   }
 }
 

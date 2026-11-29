@@ -11,8 +11,8 @@ import type { ContractEventView } from '@/shared/schemas'
 import { credits } from '@/shared/lib/credits'
 import { formatPipelineTime } from '@/features/hiring-pipeline/utils/format-time'
 
-const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
-const num = (value: unknown) => (typeof value === 'number' ? value : null)
+const textOrNull = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
+const numberOrNull = (value: unknown) => (typeof value === 'number' ? value : null)
 
 /** "some_new_type" becomes "Some new type", so a type the frontend does not know yet still reads well. */
 function humanize(type: string) {
@@ -41,11 +41,11 @@ const endReasonWords: Record<string, string> = {
 export function describeContractEvent(event: ContractEventView): { title: string; detail?: string } {
   const data = (event.data && typeof event.data === 'object' ? event.data : {}) as Record<string, unknown>
   const who = event.actor?.name ?? 'JobAura'
-  const note = text(data.note) ?? undefined
-  const position = num(data.position)
+  const note = textOrNull(data.note) ?? undefined
+  const position = numberOrNull(data.position)
   const milestone = position !== null ? `milestone ${position}` : 'a milestone'
-  const amount = num(data.amount)
-  const total = num(data.total)
+  const amount = numberOrNull(data.amount)
+  const total = numberOrNull(data.total)
 
   switch (event.type) {
     case 'proposal_sent':
@@ -65,7 +65,7 @@ export function describeContractEvent(event: ContractEventView): { title: string
     case 'milestone_funded':
       return { title: `${who} funded ${milestone}`, detail: amount !== null ? credits(amount) : undefined }
     case 'work_submitted': {
-      const submission = num(data.submission)
+      const submission = numberOrNull(data.submission)
       return { title: `${who} submitted work for ${milestone}`, detail: submission !== null ? `Submission ${submission}` : undefined }
     }
     case 'changes_requested':
@@ -106,7 +106,7 @@ export function describeContractEvent(event: ContractEventView): { title: string
       return { title: 'The contract ended', detail: reason ? `Because ${reason}` : undefined }
     }
     case 'review_left': {
-      const rating = num(data.rating)
+      const rating = numberOrNull(data.rating)
       return { title: `${who} left a review`, detail: rating !== null ? `${rating} out of 5` : undefined }
     }
     case 'imported':
