@@ -30,8 +30,8 @@ export const maxPrefetchHiringPostPage = 10
 // @find hiring-posts search search-in logic [all] — the fields the keyword box searches: delete a line to stop searching it
 /**
  * The fields the keyword box searches, sent as ?searchIn=... Delete a line to stop searching that field.
- * The backend accepts only these names (title, description, requirements, location, employmentType,
- * companyName, recruiterName, skills) and searches all of them when searchIn is left out.
+ * The backend accepts only these names (title, companyName, recruiterName, skills, location)
+ * and searches all of them when searchIn is left out.
  */
 /** Set in src/features/hiring/config/hiring-posts.ts (search.fields). */
 export const hiringPostSearchIn = hiringPostsConfig.search.fields

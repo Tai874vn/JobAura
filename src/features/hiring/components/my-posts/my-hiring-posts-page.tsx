@@ -31,6 +31,7 @@ import { activeApplicationCount, closePostQuestion } from "../../utils/hiring-pi
 import { MyHiringPostResultSkeleton } from "../browse/hiring-posts-skeleton";
 import { MyHiringPostResultCard } from "./my-hiring-post-result-card";
 import { refreshHiringPostPages } from "../../utils/refresh-hiring-post-pages";
+import { hiringPostsConfig } from "../../config/hiring-posts";
 import {
   arrangeMyPosts, myPostsHref, myPostsLoadLimit, myPostsPage, myPostsPageSize, myPostsRequest, myPostsSortLabels,
   myPostsStatsLine, readMyPostsFilters, statusCounts, type MyPostsFilters, type MyPostsSort, type MyPostsStatus,
@@ -166,7 +167,7 @@ export function MyHiringPostsPage() {
             className="field-shell flex min-w-0 items-center gap-2 rounded-xl border border-[#d1ddd1] bg-surface p-2 sm:h-[68px] sm:pl-3">
             <label className="flex min-w-0 flex-1 items-center gap-2.5 px-2">
               <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-              <input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Title, skill, or location" aria-label="Keyword"
+              <input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder={hiringPostsConfig.search.placeholder} aria-label="Keyword"
                 className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
             </label>
             <button type="submit" className="interaction inline-flex h-[42px] shrink-0 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-[#066a48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-32">

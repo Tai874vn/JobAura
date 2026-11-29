@@ -93,7 +93,7 @@ describe('keyword search fields (searchIn)', () => {
   it('sends the fields listed in hiringPostSearchIn, only when there is a keyword', () => {
     expect(hiringPostSearchIn).toContain('title')
     const withKeyword = toHiringPostQueryParams(readHiringPostFilters(url('keyword=react')).applied, 1)
-    expect(withKeyword.searchIn).toBe('title,description,requirements,location,employmentType,companyName,recruiterName,skills')
+    expect(withKeyword.searchIn).toBe('title,companyName,recruiterName,skills,location')
     const without = toHiringPostQueryParams(readHiringPostFilters(url('level=Junior')).applied, 1)
     expect(without).not.toHaveProperty('searchIn')
   })

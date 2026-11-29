@@ -6,6 +6,8 @@
  *   - features/hiring/components/browse/hiring-post-result-card.tsx
  *   - features/hiring/components/browse/hiring-posts-page.tsx
  *   - features/hiring/utils/hiring-posts-browse.ts
+ *   - features/hiring/components/my-posts/my-hiring-posts-page.tsx
+ *   - features/jobs/config/welcome.ts
  */
 
 // @find hiring-posts page config logic [all] — every adjustable value of this page
@@ -22,22 +24,23 @@ export const hiringPostsConfig = {
   pageSize: 10,
 
   search: {
-    /** Grey hint text inside the keyword box. */
-    placeholder: 'Role, skill, or company',
+    /**
+     * Grey hint text in EVERY hiring post search box: this page, "My hiring posts" and the home page.
+     * It names exactly what the keyword is searched in (the fields below), so keep the two in step.
+     */
+    placeholder: 'Search by title, company, skill, or location',
     /**
      * Fields the keyword is searched in. Remove a line to stop searching that field.
-     * Allowed by the backend: title, description, requirements, location, employmentType, companyName,
-     * recruiterName, skills (HIRING_POST_SEARCH_FIELDS in NestjsBE hiring-post-query.dto.ts).
+     * Allowed by the backend (and searched by "My hiring posts", which sends no list): title, companyName,
+     * recruiterName (the poster, shown when a post has no company name), skills, location
+     * (HIRING_POST_SEARCH_FIELDS in NestjsBE hiring-post-query.dto.ts). Description and requirements are not searched.
      */
     fields: [
       'title',
-      'description',
-      'requirements',
-      'location',
-      'employmentType',
       'companyName',
       'recruiterName',
       'skills',
+      'location',
     ],
     /** Show the "Location" picker inside the search bar (wide screens). */
     showLocationBox: true,
