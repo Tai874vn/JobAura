@@ -69,6 +69,7 @@ function dayFromNumber(n: number): string {
 
 const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value)
 
+/** Returns the yyyy-mm-dd calendar date that is n days after day. */
 export function addDays(day: string, n: number): string {
   return dayFromNumber(dayNumber(day) + n)
 }

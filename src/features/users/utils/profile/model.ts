@@ -60,10 +60,12 @@ export type MarketplaceProfile = User & {
 export const emptySkill: SkillDraft = { name: '', level: '', sortOrder: 0 }
 export { emptyCertificationDraft as emptyCertification } from '../certifications'
 
+/** Returns a user's skills from structured fields or the legacy comma-separated string, sorted by sortOrder. */
 export function getProfileSkills(profile: MarketplaceProfile | UserProfile): ProfileSkill[] {
   return sortByOrder(profile.profileSkills ?? profile.skills ?? legacySkills(profile.skill))
 }
 
+/** Returns a user's certifications from structured fields or the legacy comma-separated string, sorted by sortOrder. */
 export function getProfileCertifications(profile: MarketplaceProfile | UserProfile): Certification[] {
   return sortByOrder(profile.profileCertifications ?? profile.certifications ?? legacyCertifications(profile.certification))
 }
@@ -85,6 +87,7 @@ function legacyCertifications(value?: string | null): Certification[] {
     .map((name, sortOrder) => ({ name, sortOrder }))
 }
 
+/** Returns a shallow copy of items sorted ascending by sortOrder (defaulting missing values to 0). */
 export function sortByOrder<T extends { sortOrder?: number | null }>(items: T[]) {
   return [...items].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
 }
@@ -97,12 +100,14 @@ export function formatDate(value: string) {
   return new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date)
 }
 
+/** Formats a date string as a UTC 'Mon D, YYYY' label, or returns the original string when invalid. */
 export function formatFullDate(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date)
 }
 
+/** Replaces underscores and hyphens in an enum or slug string with spaces for display. */
 export function humanize(value: string) {
   return value.replace(/[_-]/g, ' ')
 }

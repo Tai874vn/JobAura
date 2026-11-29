@@ -13,6 +13,7 @@ export const SESSION_COOKIE_NAME = 'csrf_token'
 
 const UNSAFE_METHODS = new Set(['post', 'put', 'patch', 'delete'])
 
+/** Extracts and URL-decodes the csrf_token value from a raw Cookie header string, or returns undefined. */
 export function csrfTokenFromCookie(cookieHeader: string): string | undefined {
   const prefix = `${SESSION_COOKIE_NAME}=`
   const value = cookieHeader
@@ -29,12 +30,14 @@ export function csrfTokenFromCookie(cookieHeader: string): string | undefined {
   }
 }
 
+/** Returns true when a non-empty csrf_token cookie is present in the given header or document.cookie. */
 export function hasCsrfTokenCookie(cookieHeader?: string): boolean {
   if (typeof cookieHeader === 'string') return Boolean(csrfTokenFromCookie(cookieHeader))
   if (typeof document === 'undefined') return false
   return Boolean(csrfTokenFromCookie(document.cookie))
 }
 
+/** Returns the browser's csrf_token cookie value for state-changing HTTP methods, or undefined otherwise. */
 export function csrfTokenForMethod(method?: string): string | undefined {
   if (typeof document === 'undefined' || !method || !UNSAFE_METHODS.has(method.toLowerCase())) return undefined
   return csrfTokenFromCookie(document.cookie)

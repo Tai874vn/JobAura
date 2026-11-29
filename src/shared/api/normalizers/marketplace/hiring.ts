@@ -21,6 +21,7 @@ function normalizeViewerApplication(raw: unknown): HiringPost["viewerApplication
   return { id, status: status.data, statusReason: reason.success ? reason.data : null };
 }
 
+/** Normalizes a raw hiring post object, including recruiter info, pipeline counts, and viewer application state. */
 export function normalizeHiringPost(raw: unknown): HiringPost {
   const record = asRecord(raw);
   const status = pickString(record, "status");
@@ -77,6 +78,7 @@ export function normalizeHiringPost(raw: unknown): HiringPost {
   };
 }
 
+/** Normalizes a raw hiring application object, including nested hiring post and applicant details. */
 export function normalizeHiringApplication(raw: unknown): HiringApplication {
   const record = asRecord(raw);
   const status = pickString(record, "status");
@@ -129,6 +131,7 @@ export function normalizeHiringApplication(raw: unknown): HiringApplication {
   };
 }
 
+/** Normalizes a paginated hiring posts list response and aligns page/total field aliases. */
 export function normalizePaginatedHiringPostsResponse(
   response: ApiResponse<PaginatedContent<HiringPost>>,
 ): ApiResponse<PaginatedContent<HiringPost>> {
@@ -147,6 +150,7 @@ export function normalizePaginatedHiringPostsResponse(
   });
 }
 
+/** Normalizes a paginated hiring applications list response and aligns page/total field aliases. */
 export function normalizePaginatedHiringApplicationsResponse(
   response: ApiResponse<PaginatedContent<HiringApplication>>,
 ): ApiResponse<PaginatedContent<HiringApplication>> {

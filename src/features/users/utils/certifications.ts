@@ -38,6 +38,7 @@ export const emptyCertificationDraft: CertificationDraft = {
 
 const month = (value?: string | null) => (value ? value.slice(0, 7) : '')
 
+/** Converts a saved ProfileCertification record into a month-based CertificationDraft for editing. */
 export function certificationDraft(cert: Omit<ProfileCertification, 'id'>): CertificationDraft {
   return {
     name: cert.name ?? '',
@@ -70,6 +71,7 @@ export function certificationProblems(draft: CertificationDraft, position: numbe
   return problems
 }
 
+/** Collects all validation error messages across a list of certification drafts. */
 export function allCertificationProblems(drafts: CertificationDraft[]) {
   return drafts.flatMap((draft, index) => certificationProblems(draft, index + 1))
 }
@@ -102,6 +104,7 @@ export function isCertificationExpired(cert: Pick<ProfileCertification, 'expires
   return new Date(expires.getFullYear(), expires.getMonth() + 1, 1) <= today
 }
 
+/** Formats a certification date string as a UTC 'Mon YYYY' label, or returns an empty string when invalid. */
 export function formatCertificationMonth(value?: string | null) {
   if (!value) return ''
   const date = new Date(value)

@@ -20,6 +20,7 @@ import {
   Shapes,
 } from 'lucide-react'
 
+/** Returns the Lucide icon component matching a job category name, or Shapes as a fallback. */
 export function categoryIcon(name: string) {
   const value = name.toLowerCase()
   if (/(design|graphic|illustrat|thi.?t k|ui\b|ux\b)/.test(value)) return Palette

@@ -31,23 +31,28 @@ export const signupRoleOptions: Array<{
   },
 ]
 
+/** Returns true when value is one of the known account roles (user, employer or admin). */
 export function isAccountRole(value: unknown): value is AccountRole {
   return typeof value === 'string' && accountRoles.includes(value as AccountRole)
 }
 
+/** Returns true when the role is allowed to browse the candidate directory (employer or admin). */
 export function canAccessCandidateDirectory(role?: string | null) {
   return role === 'employer' || role === 'admin'
 }
 
+/** Returns true when the role is allowed to use candidate tools like resumes and applications (user or admin). */
 export function canAccessCandidateTools(role?: string | null) {
   return role === 'user' || role === 'admin'
 }
 
+/** Returns true when allowedRoles is empty or includes the given valid account role. */
 export function canAccessRole(role: string | null | undefined, allowedRoles?: readonly AccountRole[]) {
   if (!allowedRoles?.length) return true
   return isAccountRole(role) && allowedRoles.includes(role)
 }
 
+/** Picks the post-sign-in path: a safe nextPath when present, otherwise /admin, /my-hiring-posts or /. */
 export function getSignedInRedirect(user?: { role?: string | null } | null, nextPath?: string | null) {
   const safeNextPath = safeInternalPath(nextPath)
   if (safeNextPath) return safeNextPath

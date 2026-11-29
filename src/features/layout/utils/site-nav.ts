@@ -16,6 +16,7 @@ export type SiteNav = {
   search: { target: string; placeholder: string }
 }
 
+/** Returns the home link, main navigation links, account menu links, and search config for the given user role. */
 export function siteNav(role?: string | null): SiteNav {
   // Admins oversee both sides, so they reach every area: the admin pages, both public lists, the recruiter
   // tools in the header, and the candidate tools in the account menu.

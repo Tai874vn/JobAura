@@ -109,6 +109,7 @@ async function readResponseBody(response: Response): Promise<unknown> {
   }
 }
 
+/** Sends a server-side fetch to the backend API and returns a typed ok/failure result without throwing on HTTP errors. */
 export async function serverRequest<T>(path: string, options: RequestOptions = {}): Promise<ServerRequestResult<T>> {
   const { backendApiBaseUrl } = getServerEnv()
   const { body: requestBody, includeCookies = true, ...requestOptions } = options

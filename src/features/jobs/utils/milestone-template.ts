@@ -29,6 +29,7 @@ export const TEMPLATE_TITLE_MAX = jobFormConfig.milestoneTemplate.titleMax
 export const TEMPLATE_DESCRIPTION_MAX = jobFormConfig.milestoneTemplate.descriptionMax
 export const SERVICE_AREA_MAX = jobFormConfig.serviceAreaMax
 
+/** Creates an empty milestone template row with the given React key. */
 export const blankTemplateRow = (key: string): TemplateRow => ({ key, title: '', description: '', share: '' })
 
 /** A share counts when it is a whole number from 1 to 100; anything else counts as 0. */
@@ -66,6 +67,7 @@ export function templateErrors(rows: TemplateRow[]): TemplateError[] {
   return errors
 }
 
+/** Returns the first validation error message for a template field key, or undefined. */
 export function errorForField(errors: TemplateError[], field: string): string | undefined {
   return errors.find((e) => e.field === field)?.message
 }

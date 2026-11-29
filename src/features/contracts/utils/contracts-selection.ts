@@ -44,6 +44,7 @@ export function hrefWith(pathname: string, search: string, next: Record<string, 
   return out ? `${pathname}?${out}` : pathname
 }
 
+/** Parses a positive integer query param (1 to 10 digits) into a number, or returns null. */
 export const positiveId = (value: string | null) => (value && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null)
 
 export type PageParams = {

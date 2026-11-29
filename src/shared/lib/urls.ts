@@ -12,6 +12,7 @@
 
 const URL_SCHEME = /^[a-z][a-z\d+.-]*:/i
 
+/** Resolves a URL (optionally against baseUrl) and returns it only when its protocol is http or https. */
 export function resolveHttpUrl(
   value: string | null | undefined,
   baseUrl?: string,
@@ -37,6 +38,7 @@ export function resolveHttpUrl(
   }
 }
 
+/** Validates an external link as an http(s) URL, prefixing https:// when no scheme is given. */
 export function safeExternalUrl(value: string | null | undefined) {
   return resolveHttpUrl(value)
 }

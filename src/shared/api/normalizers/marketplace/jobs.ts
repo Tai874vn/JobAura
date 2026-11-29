@@ -9,6 +9,7 @@
 import type { ApiResponse, Comment, CreateComment, CreateJob, Job, Subcategory, Category, PaginatedContent, UpdateJob } from '@/shared/schemas'
 import { asRecord, mapApiResponse, pickNumber, pickString, pickUser } from '../core'
 
+/** Normalizes a raw category object and its nested subcategories when present. */
 export function normalizeCategory(raw: unknown): Category {
   const record = asRecord(raw);
   return {
@@ -21,6 +22,7 @@ export function normalizeCategory(raw: unknown): Category {
   };
 }
 
+/** Normalizes a raw subcategory object and its parent category when present. */
 export function normalizeSubcategory(raw: unknown): Subcategory {
   const record = asRecord(raw);
   return {
@@ -33,6 +35,7 @@ export function normalizeSubcategory(raw: unknown): Subcategory {
   };
 }
 
+/** Normalizes a raw freelance service (job) object, resolving creator and subcategory field aliases. */
 export function normalizeJob(raw: unknown): Job {
   const record = asRecord(raw);
   return {
@@ -58,6 +61,7 @@ export function normalizeJob(raw: unknown): Job {
   };
 }
 
+/** Normalizes a raw service review (comment) object and its nested reviewer. */
 export function normalizeComment(raw: unknown): Comment {
   const record = asRecord(raw);
   const user = pickUser(
@@ -80,6 +84,7 @@ export function normalizeComment(raw: unknown): Comment {
   };
 }
 
+/** Normalizes a paginated jobs list API response and aligns page/total field aliases. */
 export function normalizePaginatedJobsResponse(
   response: ApiResponse<PaginatedContent<Job>>,
 ): ApiResponse<PaginatedContent<Job>> {
@@ -99,12 +104,14 @@ export function normalizePaginatedJobsResponse(
   });
 }
 
+/** Normalizes an array-of-jobs API response. */
 export function normalizeJobsResponse(
   response: ApiResponse<Job[]>,
 ): ApiResponse<Job[]> {
   return mapApiResponse(response, (content) => content.map(normalizeJob));
 }
 
+/** Normalizes a single job detail API response along with its comments (`binhLuans` or `comments`). */
 export function normalizeJobResponse<
   T extends Job & { binhLuans?: Comment[]; comments?: Comment[] },
 >(response: ApiResponse<T>): ApiResponse<Job & { binhLuans?: Comment[] }> {
@@ -119,12 +126,14 @@ export function normalizeJobResponse<
   });
 }
 
+/** Normalizes an array-of-categories API response. */
 export function normalizeCategoriesResponse(
   response: ApiResponse<Category[]>,
 ): ApiResponse<Category[]> {
   return mapApiResponse(response, (content) => content.map(normalizeCategory));
 }
 
+/** Normalizes an array-of-subcategories API response. */
 export function normalizeSubcategoriesResponse(
   response: ApiResponse<Subcategory[]>,
 ): ApiResponse<Subcategory[]> {
@@ -133,12 +142,14 @@ export function normalizeSubcategoriesResponse(
   );
 }
 
+/** Normalizes an array-of-comments API response. */
 export function normalizeCommentsResponse(
   response: ApiResponse<Comment[]>,
 ): ApiResponse<Comment[]> {
   return mapApiResponse(response, (content) => content.map(normalizeComment));
 }
 
+/** Picks the backend create/update request fields from a job form payload. */
 export function toJobPayload(data: CreateJob | UpdateJob) {
   return {
     title: data.title,
@@ -152,6 +163,7 @@ export function toJobPayload(data: CreateJob | UpdateJob) {
   };
 }
 
+/** Picks the backend create/update request fields for a category. */
 export function toCategoryPayload(
   data:
     | Pick<Category, "name">
@@ -160,6 +172,7 @@ export function toCategoryPayload(
   return { name: data.name };
 }
 
+/** Picks the backend create/update request fields for a subcategory. */
 export function toSubcategoryPayload(data: Partial<Subcategory>) {
   return {
     name: data.name,
@@ -168,6 +181,7 @@ export function toSubcategoryPayload(data: Partial<Subcategory>) {
   };
 }
 
+/** Picks the backend create request fields for a job review comment. */
 export function toCommentPayload(data: CreateComment) {
   return {
     jobId: data.jobId,

@@ -18,6 +18,7 @@ export type ChatResyncOptions = {
   isReconnect: boolean
 }
 
+/** Syncs online users and active room membership over Socket.IO, and invalidates cached rooms/messages on reconnect. */
 export function synchronizeChatConnection(
   socket: Socket,
   activeRoomId: number | null,

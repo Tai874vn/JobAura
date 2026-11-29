@@ -10,6 +10,7 @@ import type { ApiResponse, CandidateProfile, PaginatedContent, RecommendationCon
 import { asRecord, mapApiResponse, pickBoolean, pickNumber, pickRole, pickString, pickStringArray } from '../core'
 import { normalizeHiringPost } from './hiring'
 
+/** Normalizes an AI recommendation score object, handling camelCase and snake_case field aliases. */
 export function normalizeRecommendationScore(
   raw: unknown,
 ): RecommendationScore {
@@ -61,6 +62,7 @@ export function normalizeRecommendationScore(
   };
 }
 
+/** Normalizes a recommendation daily quota object into limit, used, remaining, and resetAt fields. */
 export function normalizeRecommendationQuota(raw: unknown) {
   const record = asRecord(raw);
   return {
@@ -84,6 +86,7 @@ function normalizeRecommendationCache(
   };
 }
 
+/** Normalizes a recommended hiring post along with its AI recommendation score. */
 export function normalizeRecommendedJob(raw: unknown): RecommendedJob {
   const record = asRecord(raw);
   return {
@@ -92,6 +95,7 @@ export function normalizeRecommendedJob(raw: unknown): RecommendedJob {
   };
 }
 
+/** Normalizes a recommended candidate profile along with its AI recommendation score. */
 export function normalizeRecommendedCandidate(
   raw: unknown,
 ): RecommendedCandidate {
@@ -123,6 +127,7 @@ export function normalizeRecommendedCandidate(
   };
 }
 
+/** Normalizes a candidate directory entry, including skills, stats, career, education, and match breakdown. */
 export function normalizeCandidateProfile(raw: unknown): CandidateProfile {
   const record = asRecord(raw);
   const profileSkills = Array.isArray(record.profileSkills)
@@ -194,6 +199,7 @@ export function normalizeCandidateProfile(raw: unknown): CandidateProfile {
   };
 }
 
+/** Normalizes a paginated candidate directory response and aligns page/total field aliases. */
 export function normalizePaginatedCandidatesResponse(
   response: ApiResponse<PaginatedContent<CandidateProfile>>,
 ): ApiResponse<PaginatedContent<CandidateProfile>> {
@@ -213,6 +219,7 @@ export function normalizePaginatedCandidatesResponse(
   });
 }
 
+/** Normalizes a recommended jobs API response with its model, timing, quota, and cache metadata. */
 export function normalizeRecommendedJobsResponse(
   response: ApiResponse<RecommendationContent<RecommendedJob>>,
 ): ApiResponse<RecommendationContent<RecommendedJob>> {
@@ -236,6 +243,7 @@ export function normalizeRecommendedJobsResponse(
   });
 }
 
+/** Normalizes a recommended candidates API response with its model, timing, quota, and cache metadata. */
 export function normalizeRecommendedCandidatesResponse(
   response: ApiResponse<RecommendationContent<RecommendedCandidate>>,
 ): ApiResponse<RecommendationContent<RecommendedCandidate>> {

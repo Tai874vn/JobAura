@@ -17,6 +17,7 @@ import type { UserResume } from '@/shared/schemas'
  */
 export type ResumeAiStatus = 'QUEUED' | 'PROCESSING' | 'DONE' | 'AI_UNAVAILABLE' | 'NEEDS_INPUT' | 'FAILED'
 
+/** Returns the resume's normalized AI queue status, or null when unset or unrecognized. */
 export function resumeAiStatus(resume?: UserResume | null): ResumeAiStatus | null {
   const status = resume?.aiStatus
   return status === 'QUEUED' || status === 'PROCESSING' || status === 'DONE' || status === 'AI_UNAVAILABLE'
@@ -25,6 +26,7 @@ export function resumeAiStatus(resume?: UserResume | null): ResumeAiStatus | nul
     : null
 }
 
+/** Returns true while the resume's AI seniority evaluation is still queued or processing. */
 export function isResumeAiPending(resume?: UserResume | null) {
   const status = resumeAiStatus(resume)
   return status === 'QUEUED' || status === 'PROCESSING'

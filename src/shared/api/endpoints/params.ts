@@ -11,6 +11,7 @@
  *   - shared/lib/search-params.ts
  */
 
+/** Drops keys whose value is undefined, null or an empty string so query strings stay clean. */
 export function definedParams<T extends Record<string, unknown>>(params: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== ''),

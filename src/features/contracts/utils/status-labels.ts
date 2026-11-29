@@ -62,6 +62,7 @@ const milestoneWords: Record<MilestoneStatus, string> = {
   CANCELLED: 'Cancelled',
 }
 
+/** Maps a milestone status code to its plain-English display label. */
 export function milestoneLabel(status: MilestoneStatus): string {
   return milestoneWords[status]
 }

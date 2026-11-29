@@ -30,6 +30,7 @@ export const robotsDisallowPaths = [
   '/monitoring',
 ] as const
 
+/** Builds the Next.js robots.txt object allowing public pages, disallowing private paths, and linking the sitemap. */
 export function buildRobots(origin: string): MetadataRoute.Robots {
   return {
     rules: {

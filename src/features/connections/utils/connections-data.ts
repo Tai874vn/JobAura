@@ -23,6 +23,7 @@ export type ConnectionControls = {
   commands: ConnectionCommand[]
 }
 
+/** Maps a connection status state to its status label and available action buttons, or null for the viewer's own profile. */
 export function connectionControlsFor(state: ConnectionStatus['state']): ConnectionControls | null {
   if (state === 'self') return null
   if (state === 'none') {
@@ -52,6 +53,7 @@ export function connectionControlsFor(state: ConnectionStatus['state']): Connect
   }
 }
 
+/** Returns a centered window of up to maxVisible page numbers around currentPage within 1..totalPages. */
 export function pageWindow(currentPage: number, totalPages: number, maxVisible = 5) {
   const safeTotal = Math.max(1, Math.floor(totalPages))
   const safeCurrent = Math.min(Math.max(1, Math.floor(currentPage)), safeTotal)

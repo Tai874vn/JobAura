@@ -37,6 +37,7 @@ const deviceErrorNames = new Set([
   'AbortError',
 ])
 
+/** Returns true when error is a browser media-device error (camera or microphone failure, not a room disconnect). */
 export function isDeviceError(error: unknown): boolean {
   return error instanceof Error && deviceErrorNames.has(error.name)
 }

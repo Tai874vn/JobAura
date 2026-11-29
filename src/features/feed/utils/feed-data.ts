@@ -16,6 +16,7 @@ import type { FeedPage, FeedPost, PostComment } from '@/shared/schemas'
 export type CommentPage = { data: PostComment[]; nextCursor: number | null }
 export type CommentCache = InfiniteData<CommentPage, number | null>
 
+/** Flattens paginated feed pages into a single list of posts deduplicated by id. */
 export function mergeFeedPages(pages: FeedPage[] | undefined) {
   const seen = new Set<number>()
   return (pages ?? []).flatMap((page) =>
@@ -27,6 +28,7 @@ export function mergeFeedPages(pages: FeedPage[] | undefined) {
   )
 }
 
+/** Returns a copy of post with viewerHasLiked set to liked and likeCount adjusted accordingly. */
 export function togglePostLike(post: FeedPost, liked: boolean): FeedPost {
   if (post.viewerHasLiked === liked) return post
   return {
@@ -36,10 +38,12 @@ export function togglePostLike(post: FeedPost, liked: boolean): FeedPost {
   }
 }
 
+/** Returns a copy of post with viewerHasSaved updated to saved when it changed. */
 export function togglePostSaved(post: FeedPost, saved: boolean): FeedPost {
   return post.viewerHasSaved === saved ? post : { ...post, viewerHasSaved: saved }
 }
 
+/** Combines root comments from multiple arrays, deduplicates by id, and sorts oldest first. */
 export function mergeComments(groups: PostComment[][]): PostComment[] {
   const comments = dedupeComments(groups.flat().filter((comment) => comment.parentId == null))
   return comments.sort((left, right) => {
@@ -48,6 +52,7 @@ export function mergeComments(groups: PostComment[][]): PostComment[] {
   })
 }
 
+/** Returns a copy of post with a newly added comment or reply reflected in commentCount and recentComments. */
 export function addCommentToPost(post: FeedPost, comment: PostComment, limit = 5): FeedPost {
   if (comment.parentId != null) {
     return {
@@ -65,6 +70,7 @@ export function addCommentToPost(post: FeedPost, comment: PostComment, limit = 5
   }
 }
 
+/** Prepends a new comment to the first page of a comment infinite-query cache without duplicates. */
 export function appendCommentToPages(
   cache: CommentCache | undefined,
   comment: PostComment
@@ -80,6 +86,7 @@ export function appendCommentToPages(
   }
 }
 
+/** Replaces a matching comment in post.recentComments with its updated copy. */
 export function updateCommentInPost(post: FeedPost, comment: PostComment): FeedPost {
   return {
     ...post,
@@ -87,6 +94,7 @@ export function updateCommentInPost(post: FeedPost, comment: PostComment): FeedP
   }
 }
 
+/** Replaces a matching comment across every page in a comment infinite-query cache. */
 export function updateCommentInPages(
   cache: CommentCache | undefined,
   comment: PostComment
@@ -101,6 +109,7 @@ export function updateCommentInPages(
   }
 }
 
+/** Removes a deleted comment or reply from post.recentComments and decrements commentCount (including nested replies for root comments). */
 export function removeCommentFromPost(post: FeedPost, comment: PostComment): FeedPost {
   return {
     ...post,
@@ -111,16 +120,19 @@ export function removeCommentFromPost(post: FeedPost, comment: PostComment): Fee
   }
 }
 
+/** Adjusts the replyCount of the root comment matching rootId by delta, clamped at zero. */
 export function adjustRootReplyCount(comments: PostComment[], rootId: number, delta: number) {
   return comments.map((comment) => comment.id === rootId
     ? { ...comment, replyCount: Math.max(0, comment.replyCount + delta) }
     : comment)
 }
 
+/** Combines reply arrays, deduplicates by id, and sorts newest (highest id) first. */
 export function mergeReplies(groups: PostComment[][]) {
   return dedupeComments(groups.flat()).sort((left, right) => right.id - left.id)
 }
 
+/** Filters out the comment with commentId from every page of a comment infinite-query cache. */
 export function removeCommentFromPages(
   cache: CommentCache | undefined,
   commentId: number

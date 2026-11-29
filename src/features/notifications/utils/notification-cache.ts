@@ -11,6 +11,7 @@ import { queryKeys } from '@/shared/api/query-keys'
 import type { ApiResponse, AppNotification, NotificationPage } from '@/shared/schemas'
 import { notificationTimeValue } from './notification-display'
 
+/** Inserts or replaces a live notification in the cached list, re-sorts by activity, and trims to limit. */
 export function prependNotification(
   queryClient: QueryClient,
   notification: AppNotification,
@@ -33,6 +34,7 @@ export function prependNotification(
   )
 }
 
+/** Replaces an updated notification in the cached list and re-sorts items by activity. */
 export function updateNotificationInCache(
   queryClient: QueryClient,
   notification: AppNotification,
@@ -55,6 +57,7 @@ export function updateNotificationInCache(
   )
 }
 
+/** Marks every notification in the viewer's cached list as read with the current timestamp. */
 export function markCachedNotificationsRead(queryClient: QueryClient, viewerId?: number | null) {
   const readAt = new Date().toISOString()
   queryClient.setQueryData<ApiResponse<NotificationPage>>(
@@ -74,6 +77,7 @@ export function markCachedNotificationsRead(queryClient: QueryClient, viewerId?:
   )
 }
 
+/** Returns a copy of notifications sorted with unread items first, then most recent activity, then highest id. */
 export function sortNotificationsByActivity(notifications: AppNotification[]) {
   return [...notifications].sort((left, right) => {
     const leftUnread = left.readAt ? 0 : 1

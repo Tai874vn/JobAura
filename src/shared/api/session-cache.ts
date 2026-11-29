@@ -33,6 +33,7 @@ export type SessionSyncEvent = {
   tabId: string
 }
 
+/** Writes the current user profile (or clears it when null) into the TanStack Query `me` cache entry. */
 export function setCachedSession(
   user: UserProfile | null,
   client: QueryClient = getQueryClient(),
@@ -44,6 +45,7 @@ export function setCachedSession(
   ))
 }
 
+/** Cancels and removes non-session queries, clears mutations and cached user data, and optionally broadcasts a reset to other tabs. */
 export function resetClientSession(
   client: QueryClient = getQueryClient(),
   options: { broadcast?: boolean } = {},

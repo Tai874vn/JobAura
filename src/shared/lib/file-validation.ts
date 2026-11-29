@@ -24,6 +24,7 @@ export type FileValidationResult =
   | { valid: true }
   | { valid: false; message: string }
 
+/** Checks that an image file is JPEG, PNG or WEBP and within the size limit; returns a validation result. */
 export function validateImageFile(
   file: File,
   {
@@ -45,6 +46,7 @@ export function validateImageFile(
   return { valid: true }
 }
 
+/** Validates an image file with validateImageFile and throws a UserValidationError when invalid. */
 export function assertValidImageFile(
   file: File,
   options?: Parameters<typeof validateImageFile>[1]

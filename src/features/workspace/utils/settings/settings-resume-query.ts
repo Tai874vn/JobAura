@@ -13,6 +13,7 @@ import { usersApi } from '@/shared/api/endpoints/users'
 import { queryKeys } from '@/shared/api/query-keys'
 import { isResumeAiPending } from '@/features/users/utils/resume-ai'
 
+/** Builds TanStack Query options for the viewer's resume on /settings, polling every 3s while AI scoring is pending. */
 export function settingsResumeOptions(enabled: boolean, viewerId?: number | null) {
   return queryOptions({
     queryKey: queryKeys.myResume(viewerId),

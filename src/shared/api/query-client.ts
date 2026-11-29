@@ -140,6 +140,7 @@ function captureServerError(error: unknown, source: 'query' | 'mutation', key?: 
   )
 }
 
+/** Creates a QueryClient configured with retry rules, 1-minute stale time, and Sentry 5xx error reporting. */
 export function createQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({
@@ -163,6 +164,7 @@ export function createQueryClient() {
   })
 }
 
+/** Returns a fresh QueryClient on the server or the shared singleton instance in the browser. */
 export function getQueryClient() {
   if (isServer) return createQueryClient()
   browserQueryClient ??= createQueryClient()

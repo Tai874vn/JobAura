@@ -24,10 +24,12 @@ export {
   type UserErrorKind,
 } from './errors'
 
+/** Merges conditional class names and resolves conflicting Tailwind utility classes. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+/** Returns up to two uppercase initials from a user's name, defaulting to 'JA'. */
 export function initials(name: string | undefined) {
   return (name ?? 'JA')
     .split(' ')
@@ -38,12 +40,14 @@ export function initials(name: string | undefined) {
     .toUpperCase()
 }
 
+/** Resolves a relative or full media path against the configured backend API base URL. */
 export function resolveAssetUrl(value: string | null | undefined) {
   const source = value?.trim()
   if (!source) return undefined
   return resolveHttpUrl(source, env.apiBaseUrl)
 }
 
+/** Returns true when an asset URL points to localhost so Next.js image optimization is skipped. */
 export function shouldBypassImageOptimizer(value: string | null | undefined) {
   const source = resolveAssetUrl(value)
   if (!source) return false

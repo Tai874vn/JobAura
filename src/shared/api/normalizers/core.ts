@@ -15,10 +15,12 @@ import { isAccountRole } from '@/shared/lib/roles'
 
 export type ApiRecord = Record<string, unknown>;
 
+/** Narrows an unknown API value to a plain key-value record, or returns an empty object. */
 export function asRecord(value: unknown): ApiRecord {
   return value && typeof value === "object" ? (value as ApiRecord) : {};
 }
 
+/** Returns the first string property found among keys on record, or undefined. */
 export function pickString(record: ApiRecord, ...keys: string[]) {
   for (const key of keys) {
     const value = record[key];
@@ -27,6 +29,7 @@ export function pickString(record: ApiRecord, ...keys: string[]) {
   return undefined;
 }
 
+/** Returns the first number property found among keys on record, or undefined. */
 export function pickNumber(record: ApiRecord, ...keys: string[]) {
   for (const key of keys) {
     const value = record[key];
@@ -35,6 +38,7 @@ export function pickNumber(record: ApiRecord, ...keys: string[]) {
   return undefined;
 }
 
+/** Returns the first array property among keys filtered down to strings, or an empty array. */
 export function pickStringArray(record: ApiRecord, ...keys: string[]) {
   for (const key of keys) {
     const value = record[key];
@@ -45,6 +49,7 @@ export function pickStringArray(record: ApiRecord, ...keys: string[]) {
   return [];
 }
 
+/** Returns the first boolean property found among keys on record, or undefined. */
 export function pickBoolean(record: ApiRecord, ...keys: string[]) {
   for (const key of keys) {
     const value = record[key];
@@ -53,11 +58,13 @@ export function pickBoolean(record: ApiRecord, ...keys: string[]) {
   return undefined;
 }
 
+/** Reads record.role and returns it when valid, falling back to 'user'. */
 export function pickRole(record: ApiRecord) {
   const role = pickString(record, "role");
   return isAccountRole(role) ? role : "user";
 }
 
+/** Returns the first nested user object found among keys on record, or undefined. */
 export function pickUser(
   record: ApiRecord,
   ...keys: string[]
@@ -69,6 +76,7 @@ export function pickUser(
   return undefined;
 }
 
+/** Maps response.content when present while preserving the outer ApiResponse metadata fields. */
 export function mapApiResponse<T, U>(
   response: ApiResponse<T>,
   mapper: (content: T) => U,

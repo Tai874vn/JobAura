@@ -48,6 +48,7 @@ export const emptyHiringPostDraft: HiringPostDraft = {
 const textOrEmpty = (value?: string | null) => value ?? ''
 const number = (value?: number | null) => (value == null ? '' : String(value))
 
+/** Builds an editable HiringPostDraft from an existing HiringPost, converting numbers and dates to form strings. */
 export function draftFromPost(post: HiringPost): HiringPostDraft {
   return {
     title: post.title,

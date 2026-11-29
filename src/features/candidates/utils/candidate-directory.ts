@@ -88,6 +88,7 @@ export type CandidateCardFacts = {
   facts: string[]
 }
 
+/** Returns the non-empty, trimmed skill names from a candidate's profileSkills list. */
 export function getCandidateSkillNames(candidate: CandidateProfile) {
   return (candidate.profileSkills ?? [])
     .map((skill) => skill.name.trim())

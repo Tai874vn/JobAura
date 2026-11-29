@@ -44,6 +44,7 @@ function normalizeNotificationActor(raw: unknown): AppNotification["actor"] {
   };
 }
 
+/** Normalizes a raw notification object into an AppNotification with safe defaults. */
 export function normalizeNotification(raw: unknown): AppNotification {
   const record = asRecord(raw);
   const metadata =
@@ -68,6 +69,7 @@ export function normalizeNotification(raw: unknown): AppNotification {
   };
 }
 
+/** Normalizes a cursor-paginated notifications API response into a NotificationPage. */
 export function normalizeNotificationsResponse(
   response: ApiResponse<NotificationPage>,
 ): ApiResponse<NotificationPage> {
@@ -87,6 +89,7 @@ export function normalizeNotificationsResponse(
   });
 }
 
+/** Normalizes a raw feed comment or reply object into a PostComment. */
 export function normalizePostComment(raw: unknown): PostComment {
   const record = asRecord(raw);
   return {
@@ -102,6 +105,7 @@ export function normalizePostComment(raw: unknown): PostComment {
   };
 }
 
+/** Normalizes a raw feed post object, including its author, counts, and recent comments. */
 export function normalizeFeedPost(raw: unknown): FeedPost {
   const record = asRecord(raw);
   return {
@@ -121,6 +125,7 @@ export function normalizeFeedPost(raw: unknown): FeedPost {
   };
 }
 
+/** Normalizes a cursor-paginated feed posts API response into a FeedPage. */
 export function normalizeFeedResponse(
   response: ApiResponse<FeedPage>,
 ): ApiResponse<FeedPage> {
@@ -135,6 +140,7 @@ export function normalizeFeedResponse(
   });
 }
 
+/** Normalizes a cursor-paginated saved jobs API response. */
 export function normalizeSavedJobsResponse(
   response: ApiResponse<CursorPage<Job>>,
 ): ApiResponse<CursorPage<Job>> {
@@ -147,6 +153,7 @@ export function normalizeSavedJobsResponse(
   });
 }
 
+/** Normalizes a cursor-paginated jobs API response using the same shape as saved jobs. */
 export function normalizeCursorJobsResponse(
   response: ApiResponse<CursorPage<Job>>,
 ): ApiResponse<CursorPage<Job>> {
@@ -195,6 +202,7 @@ function normalizeConnection(raw: unknown): Connection {
   };
 }
 
+/** Normalizes a paginated connections list response and aligns page/total field aliases. */
 export function normalizeConnectionsResponse(
   response: ApiResponse<PaginatedContent<Connection>>,
 ): ApiResponse<PaginatedContent<Connection>> {
@@ -213,6 +221,7 @@ export function normalizeConnectionsResponse(
   });
 }
 
+/** Normalizes an incoming/outgoing connection requests response. */
 export function normalizeConnectionRequestsResponse(
   response: ApiResponse<ConnectionRequests>,
 ): ApiResponse<ConnectionRequests> {
@@ -230,6 +239,7 @@ export function normalizeConnectionRequestsResponse(
   });
 }
 
+/** Normalizes a paginated connection suggestions response with shared skills and scores. */
 export function normalizeConnectionSuggestionsResponse(
   response: ApiResponse<PaginatedContent<ConnectionSuggestion>>,
 ): ApiResponse<PaginatedContent<ConnectionSuggestion>> {

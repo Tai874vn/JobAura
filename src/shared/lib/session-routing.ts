@@ -35,6 +35,7 @@ function hasUnsafePathChars(value: string) {
   )
 }
 
+/** Validates and normalizes an internal return path, rejecting external URLs, control chars, and auth/API routes. */
 export function safeInternalPath(value: string | null | undefined): string | null {
   if (typeof value !== 'string' || CONTROL_CHARS_RE.test(value)) return null
   const raw = value.trim()
@@ -73,12 +74,14 @@ export function safeInternalPath(value: string | null | undefined): string | nul
   }
 }
 
+/** Builds a /auth/login URL with a validated ?next= query parameter when the return path is safe. */
 export function buildLoginRedirect(pathname: string, search = '') {
   const normalizedSearch = search && !search.startsWith('?') ? `?${search}` : search
   const next = safeInternalPath(`${pathname}${normalizedSearch}`)
   return next ? `/auth/login?next=${encodeURIComponent(next)}` : '/auth/login'
 }
 
+/** Returns where to send the browser after a session expires (/welcome for /, null on public pages, or /auth/login). */
 export function getSessionExpiredRedirect(pathname: string, search = '') {
   if (pathname === '/') return '/welcome'
 
@@ -112,6 +115,7 @@ export const PROTECTED_PREFIXES = [
   '/jobs/new',
 ] as const
 
+/** Returns true when pathname matches a protected route prefix or an edit/interview-call route. */
 export function isProtectedProxyPath(pathname: string) {
   if (PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
     return true

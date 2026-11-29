@@ -11,6 +11,7 @@
  *   - app/profile/[id]/page.tsx
  */
 
+/** Parses a positive integer route param (no leading zeros) into a safe integer, or returns null. */
 export function positiveIntegerRouteParam(value: string) {
   if (!/^[1-9]\d*$/.test(value)) return null
 

@@ -44,6 +44,7 @@ const RESPONSE_HEADERS_TO_REMOVE = [
 type StreamingRequestInit = RequestInit & { duplex?: 'half' }
 type HeadersWithSetCookie = Headers & { getSetCookie?: () => string[] }
 
+/** Builds the backend `/api/...` target URL from the incoming path segments and query string. */
 export function buildBackendApiUrl(
   requestUrl: URL,
   path: readonly string[],
@@ -56,6 +57,7 @@ export function buildBackendApiUrl(
   return targetUrl
 }
 
+/** Strips hop-by-hop headers and sets forwarding headers for a proxied request to the backend API. */
 export function createProxyRequestHeaders(request: NextRequest) {
   const originalForwardedFor = request.headers.get('x-forwarded-for')
   const originalHost = firstHeaderValue(request.headers.get('x-forwarded-host'))
@@ -75,6 +77,7 @@ export function createProxyRequestHeaders(request: NextRequest) {
   return headers
 }
 
+/** Sanitizes backend response headers, preserves multi-value Set-Cookie headers, and defaults Cache-Control to private, no-store. */
 export function createProxyResponseHeaders(source: Headers) {
   const headers = sanitizedHeaders(source, RESPONSE_HEADERS_TO_REMOVE)
   const getSetCookie = (source as HeadersWithSetCookie).getSetCookie
@@ -106,6 +109,7 @@ export function isClientAbortError(aborted: boolean, error: unknown): boolean {
   return 'name' in error && (error as { name?: unknown }).name === 'AbortError'
 }
 
+/** Streams an incoming Next.js `/api/*` request to the backend and maps aborts to 499 or backend outages to 502. */
 export async function proxyApiRequest(
   request: NextRequest,
   path: readonly string[],

@@ -67,6 +67,7 @@ export function parseResumeJobs(value: unknown): ResumeJob[] {
   })
 }
 
+/** Serializes a ResumeJob array to JSON for storage inside the string-only ResumeDraft. */
 export function serializeResumeJobs(jobs: ResumeJob[]) {
   return JSON.stringify(jobs)
 }

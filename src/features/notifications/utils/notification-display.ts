@@ -13,6 +13,7 @@ import { safeInternalPath } from '@/shared/lib/session-routing'
 import { credits } from '@/shared/lib/credits'
 import { formatPipelineTime } from '@/features/hiring-pipeline/utils/format-time'
 
+/** Reads a numeric chat room id from notification.metadata.roomId, or returns null. */
 export function roomIdFromNotification(notification: AppNotification) {
   const roomId = notification.metadata?.roomId
   if (typeof roomId === 'number') return roomId
@@ -23,6 +24,7 @@ export function roomIdFromNotification(notification: AppNotification) {
   return null
 }
 
+/** Validates a notification action URL as a safe internal path, or returns null. */
 export function safeInternalActionUrl(value: string | null | undefined) {
   return safeInternalPath(value)
 }
@@ -105,6 +107,7 @@ function contractHeadline(notification: AppNotification) {
   }
 }
 
+/** Builds the primary display headline for a notification based on its type, actor, and read state. */
 export function notificationHeadline(notification: AppNotification) {
   if (isPipelineNotification(notification)) return pipelineHeadline(notification)
   if (isContractNotification(notification)) return contractHeadline(notification)
@@ -146,6 +149,7 @@ export function notificationTarget(notification: AppNotification) {
   return safe
 }
 
+/** Returns the short category label shown beside a notification (e.g. 'Applicant', 'Contract', 'Message'). */
 export function notificationContext(notification: AppNotification) {
   if (notification.type === 'APPLICATION_RECEIVED') return 'Applicant'
   if (notification.type === 'APPLICATION_UPDATE') return 'Application'
@@ -161,6 +165,7 @@ export function notificationContext(notification: AppNotification) {
   return null
 }
 
+/** Returns the secondary body line for a notification, omitting duplicates already shown in the headline. */
 export function notificationDetail(notification: AppNotification) {
   if (notification.type === 'CHAT_MESSAGE') return null
   // "Hai Vu applied for ..." is already the headline, so it is not said twice.
@@ -168,15 +173,18 @@ export function notificationDetail(notification: AppNotification) {
   return notification.body || null
 }
 
+/** Returns the timestamp representing the notification's latest activity (updatedAt, else createdAt). */
 export function notificationActivityTime(notification: AppNotification) {
   return notification.updatedAt ?? notification.createdAt
 }
 
+/** Parses a notification's activity timestamp into milliseconds since epoch, or 0 when invalid. */
 export function notificationTimeValue(notification: AppNotification) {
   const value = new Date(notificationActivityTime(notification)).getTime()
   return Number.isNaN(value) ? 0 : value
 }
 
+/** Formats a notification timestamp as relative text ('Just now', '5m ago', 'Yesterday') or a short date/time. */
 export function formatNotificationTime(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''

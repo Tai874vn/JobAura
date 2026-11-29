@@ -48,6 +48,7 @@ function check(label: string, weight: number, done: boolean | number, hint: stri
   return { label, weight, earned: weight * share, hint, href }
 }
 
+/** Computes the 0–100 profile completeness score, individual weighted checks, and incomplete items for a candidate or employer. */
 export function profileStrength({ profile, resume, portfolioPosts = 0, hiringPosts = 0 }: StrengthInput): ProfileStrength {
   let checks: StrengthCheck[]
   if (profile.role === 'employer') {

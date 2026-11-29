@@ -74,6 +74,7 @@ export function buildPageMetadata({
   }
 }
 
+/** Returns the configured public site origin from NEXT_PUBLIC_SITE_URL, falling back to localhost. */
 export function siteOrigin() {
   try {
     return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? defaultSiteUrl).origin
@@ -82,6 +83,7 @@ export function siteOrigin() {
   }
 }
 
+/** Resolves a site path against the public site origin and returns the full URL string. */
 export function absoluteSiteUrl(path = '/') {
   try {
     return new URL(path, siteOrigin()).toString()
@@ -90,6 +92,7 @@ export function absoluteSiteUrl(path = '/') {
   }
 }
 
+/** Resolves a relative or full media path against the API or site origin for metadata tags. */
 export function absoluteAssetUrl(value: string | null | undefined) {
   const source = value?.trim()
   if (!source) return undefined
@@ -98,12 +101,14 @@ export function absoluteAssetUrl(value: string | null | undefined) {
   return resolveHttpUrl(source, assetBase)
 }
 
+/** Normalizes whitespace and trims text (or a fallback) to maxLength characters for meta descriptions. */
 export function seoDescription(value: string | null | undefined, fallback = defaultDescription, maxLength = 155) {
   const text = (value || fallback).replace(/\s+/g, ' ').trim()
   if (text.length <= maxLength) return text
   return `${text.slice(0, maxLength - 1).trim()}...`
 }
 
+/** Returns schema.org Organization JSON-LD describing JobAura. */
 export function organizationJsonLd() {
   return {
     '@context': 'https://schema.org',
@@ -115,6 +120,7 @@ export function organizationJsonLd() {
   }
 }
 
+/** Returns schema.org WebSite JSON-LD with a SearchAction pointing to /jobs. */
 export function websiteJsonLd() {
   return {
     '@context': 'https://schema.org',
@@ -130,6 +136,7 @@ export function websiteJsonLd() {
   }
 }
 
+/** Returns schema.org FAQPage JSON-LD for a list of question-and-answer items. */
 export function faqJsonLd(items: Array<{ question: string; answer: string }>) {
   return {
     '@context': 'https://schema.org',
@@ -142,6 +149,7 @@ export function faqJsonLd(items: Array<{ question: string; answer: string }>) {
   }
 }
 
+/** Renders a JSON-LD script tag with '<' escaped to prevent breaking out of the script element. */
 export function JsonLd({ data }: { data: unknown }) {
   return (
     <script

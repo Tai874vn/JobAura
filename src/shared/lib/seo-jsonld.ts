@@ -51,6 +51,7 @@ export function schemaEmploymentType(value?: string | null): string | undefined 
   return EMPLOYMENT_TYPE_MAP[normalized] ?? 'OTHER'
 }
 
+/** Returns schema.org ItemList JSON-LD for the public /jobs portfolio listing page. */
 export function jobsItemListJsonLd(jobs: Array<Pick<Job, 'id' | 'title'>>) {
   return {
     '@context': 'https://schema.org',
@@ -68,6 +69,7 @@ export function jobsItemListJsonLd(jobs: Array<Pick<Job, 'id' | 'title'>>) {
   }
 }
 
+/** Returns schema.org ItemList JSON-LD for the public /hiring-posts listing page. */
 export function hiringPostsItemListJsonLd(posts: Array<Pick<HiringPost, 'id' | 'title'>>) {
   return {
     '@context': 'https://schema.org',

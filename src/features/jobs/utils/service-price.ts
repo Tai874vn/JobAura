@@ -15,6 +15,7 @@ export function servicePriceLabel(price?: number | null) {
   return typeof price === 'number' && price > 0 ? `From ${credits(price)}` : null
 }
 
+/** Returns true when a post has no positive price (price 0 or missing), meaning it is a portfolio post. */
 export function isPortfolioPost(price?: number | null) {
   return servicePriceLabel(price) === null
 }

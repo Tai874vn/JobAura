@@ -17,6 +17,7 @@ import {
 
 type DiscussionChange = { type: 'created' | 'updated' | 'deleted'; comment: PostComment }
 
+/** Updates feed, saved posts, root comments, and reply caches for a created, edited, or deleted comment and then revalidates them. */
 export async function syncDiscussionChange(
   client: QueryClient,
   postId: number,

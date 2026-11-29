@@ -12,6 +12,7 @@
  *   - features/contracts/components/proposal/proposal-panel.tsx
  */
 
+/** Returns true when a room is selected and its message history is not yet in the store. */
 export function shouldLoadRoomMessages(
   activeRoomId: number | null,
   messagesByRoom: Record<number, unknown[]>

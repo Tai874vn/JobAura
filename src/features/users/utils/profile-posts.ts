@@ -8,6 +8,7 @@
 
 import type { Job } from '@/shared/schemas'
 
+/** Filters portfolio posts to those owned by userId and sorts them newest first. */
 export function getUserPosts(jobs: Job[], userId: number | undefined) {
   if (!userId) return []
 

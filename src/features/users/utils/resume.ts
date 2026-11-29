@@ -120,6 +120,7 @@ export const emptyResumeDraft: ResumeDraft = {
   LegacyField: '',
 }
 
+/** Parses a JSON string into an ImportResume payload, throwing UserValidationError if it is not a valid object. */
 export function parseResumeJson(value: string): ImportResume {
   const parsed = JSON.parse(value) as unknown
 
@@ -141,6 +142,7 @@ export function parseResumeJson(value: string): ImportResume {
   }
 }
 
+/** Checks that an uploaded resume file is PDF, DOC, or DOCX (not an image) and at most 10 MB. */
 export function validateResumeFile(file: File): { valid: true } | { valid: false; message: string } {
   if (file.size > resumeFileMaxSizeBytes) {
     return { valid: false, message: 'Resume file must be 10MB or smaller.' }
@@ -160,6 +162,7 @@ export function validateResumeFile(file: File): { valid: true } | { valid: false
   return { valid: true }
 }
 
+/** Returns true when the file is a PDF or DOCX whose text can be extracted in the browser. */
 export function canExtractResumeFile(file: File) {
   const extension = getFileExtension(file)
   const type = file.type.toLowerCase()
@@ -173,6 +176,7 @@ export function canExtractResumeFile(file: File) {
   )
 }
 
+/** Validates a PDF or DOCX resume file, reads its text in the browser, and returns an ImportResume payload. */
 export async function extractResumeFile(file: File): Promise<ImportResume> {
   const validation = validateResumeFile(file)
   if (!validation.valid) {
@@ -196,6 +200,7 @@ export async function extractResumeFile(file: File): Promise<ImportResume> {
   throw new UserValidationError('DOC files can be uploaded, but browser extraction supports PDF and DOCX.')
 }
 
+/** Extracts contact info, summary, experience, education, and inferred degree from raw CV text into an ImportResume payload. */
 export function extractResumeFromText(text: string, sourceFileName?: string): ImportResume {
   const normalizedText = normalizeResumeText(text)
 
@@ -259,6 +264,7 @@ export function extractedResumeFields(data?: ResumeData | null): Partial<ResumeD
   return Object.fromEntries(Object.entries(resumeDraftFromData(data)).filter(([, value]) => value.trim())) as Partial<ResumeDraft>
 }
 
+/** Splits a comma-separated resume skills string into trimmed, non-empty skill names. */
 export function resumeSkills(value?: string | null) {
   return (value ?? '')
     .split(',')
@@ -266,10 +272,12 @@ export function resumeSkills(value?: string | null) {
     .filter(Boolean)
 }
 
+/** Returns the nested ResumeData object from a UserResume, or undefined when absent. */
 export function getResumeData(resume?: UserResume | null) {
   return resume?.data
 }
 
+/** Converts saved ResumeData into a string-only ResumeDraft for the settings form. */
 export function resumeDraftFromData(data?: ResumeData | null): ResumeDraft {
   return resumeFieldKeys.reduce<ResumeDraft>((draft, key) => {
     // A resume saved before occupations and not yet migrated still has its old field as Industry.
@@ -281,6 +289,7 @@ export function resumeDraftFromData(data?: ResumeData | null): ResumeDraft {
   }, { ...emptyResumeDraft })
 }
 
+/** Builds a trimmed ImportResume API payload from a ResumeDraft, omitting blank fields and empty jobs. */
 export function resumeDraftToImportPayload(
   draft: ResumeDraft,
   schemaVersion = resumeSchemaVersion
@@ -302,6 +311,7 @@ export function resumeDraftToImportPayload(
   }
 }
 
+/** Returns true when at least one editable resume field or saved job entry in draft is non-empty. */
 export function hasResumeDraftInput(draft: ResumeDraft) {
   return userResumeFieldKeys.some((key) =>
     key === 'Jobs' ? savedResumeJobs(parseResumeJobs(draft.Jobs)).length > 0 : Boolean(draft[key].trim()))
