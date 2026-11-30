@@ -41,3 +41,11 @@ documentation/
 
 # Bot run outputs
 bot/results/
+
+# Local notes and design files, kept on disk but not in the code repository
+/docs
+/preview
+/STRUCTURE.txt
+/bot/README.md
+/.repomixignore
+/.vscode
