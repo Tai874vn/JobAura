@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Node scripts start with a "#!" line, which breaks when the line ends with CRLF on Windows
+*.mjs text eol=lf
