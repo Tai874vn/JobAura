@@ -39,8 +39,10 @@ export function ChatRoomList({
   onRetry,
   onSelectRoom,
 }: RoomListProps) {
+  // min-h-0: a long list scrolls inside this column instead of making the drawer row taller than the drawer,
+  // which would push the reply box of the conversation out of view.
   return (
-    <aside className={cn('min-w-0 flex-col border-r border-border bg-surface sm:flex', activeRoomId ? 'hidden' : 'flex')}>
+    <aside className={cn('min-h-0 min-w-0 flex-col border-r border-border bg-surface sm:flex', activeRoomId ? 'hidden' : 'flex')}>
       <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
         <h2 className="font-display text-base font-medium">Messages</h2>
       </div>
