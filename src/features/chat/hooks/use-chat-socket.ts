@@ -20,6 +20,12 @@ import { useChatStore } from '@/shared/stores/chat-store'
 import { createChatConnectHandler, handleIncomingChatMessage } from '../utils/chat-connection'
 import { mergeRoomMessages } from '../utils/chat-data'
 
+/**
+ * The event the server sends to the other room members when someone types (NestjsBE chat.gateway.ts
+ * handleTyping). The browser itself sends "typing"; it listens for "user-typing".
+ */
+export const USER_TYPING_EVENT = 'user-typing'
+
 type SendMessageAcknowledgement = {
   status: 'success' | 'error' | 'rate_limited'
   message?: ChatMessage | string
@@ -129,7 +135,7 @@ export function useChatSocket({
       nextSocket.on('connect_error', onConnectError)
       nextSocket.on('new-message', onNewMessage)
       nextSocket.on('messages-read', onMessagesRead)
-      nextSocket.on('typing', onTyping)
+      nextSocket.on(USER_TYPING_EVENT, onTyping)
       nextSocket.on('online-users', setOnlineUserIds)
       nextSocket.on('user-online', onUserOnline)
       nextSocket.on('user-offline', onUserOffline)
@@ -143,7 +149,7 @@ export function useChatSocket({
         nextSocket.off('connect_error', onConnectError)
         nextSocket.off('new-message', onNewMessage)
         nextSocket.off('messages-read', onMessagesRead)
-        nextSocket.off('typing', onTyping)
+        nextSocket.off(USER_TYPING_EVENT, onTyping)
         nextSocket.off('online-users', setOnlineUserIds)
         nextSocket.off('user-online', onUserOnline)
         nextSocket.off('user-offline', onUserOffline)
